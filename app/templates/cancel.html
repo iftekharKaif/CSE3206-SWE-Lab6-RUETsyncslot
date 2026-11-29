@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Cancel an upcoming class</h1>
+<p class="muted">Cancelling frees the room. Queued requests are served instantly (FCFS).</p>
+<table class="list" id="upcoming">
+  <tr><th>Date</th><th>Day</th><th>Period</th><th>Room</th><th>Section</th><th>Course</th><th></th></tr>
+  {% for r in rows %}
+  <tr>
+    <td>{{ r.date }}</td><td>{{ r.entry.day }}</td><td>P{{ r.entry.period }} ({{ periods[r.entry.period] }})</td>
+    <td>{{ room_name(r.entry.room_id) }}</td><td>{{ r.entry.section }}</td><td>{{ r.entry.course }}</td>
+    <td>
+      {% if r.cancelled %}<span class="tag freed">Cancelled</span>
+      {% else %}
+      <form method="post">
+        <input type="hidden" name="routine_id" value="{{ r.entry.id }}">
+        <input type="hidden" name="date" value="{{ r.date }}">
+        <button class="danger" type="submit" id="cancel-{{ r.entry.id }}-{{ r.date }}">Free this slot</button>
+      </form>
+      {% endif %}
+    </td>
+  </tr>
+  {% else %}<tr><td colspan="7" class="muted">No classes in the next 7 days.</td></tr>{% endfor %}
+</table>
+{% endblock %}
