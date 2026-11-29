@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Room occupancy &middot; {{ day }}, {{ date }}</h1>
+<div class="daybar">
+  {% for d in week %}
+    <a class="{% if d.isoformat() == date %}active{% endif %}"
+       href="{{ url_for('dashboard.index', date=d.isoformat()) }}">{{ d.strftime('%a %d %b') }}</a>
+  {% endfor %}
+</div>
+<div class="legend">
+  <span class="cell class">Regular class</span>
+  <span class="cell freed">Freed (bookable)</span>
+  <span class="cell makeup">Makeup booked</span>
+  <span class="cell empty">No class</span>
+</div>
+<div class="scroll">
+<table class="grid" id="occupancy-grid">
+  <thead><tr><th>Period</th>{% for room in rooms %}<th>{{ room.name }}</th>{% endfor %}</tr></thead>
+  <tbody>
+  {% for p, time in periods.items() %}
+    <tr><th>P{{ p }}<br><small>{{ time }}</small></th>
+    {% for room in rooms %}
+      {% set cell = grid.get((p, room.id)) %}
+      {% if cell %}<td class="cell {{ cell.state }}">{{ cell.label }}</td>
+      {% else %}<td class="cell empty">&ndash;</td>{% endif %}
+    {% endfor %}</tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+
+<h2>Freed slots waiting for a request</h2>
+{% if free_slots %}
+<table class="list" id="free-slots">
+  <tr><th>Date</th><th>Period</th><th>Room</th></tr>
+  {% for s in free_slots %}
+  <tr><td>{{ s.date }}</td><td>P{{ s.period }} ({{ periods[s.period] }})</td><td>{{ room_name(s.room_id) }}</td></tr>
+  {% endfor %}
+</table>
+{% else %}<p class="muted">No unallocated freed slots right now.</p>{% endif %}
+{% endblock %}

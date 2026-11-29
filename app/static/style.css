@@ -1,0 +1,54 @@
+:root {
+  --ink: #1d2433; --muted: #6b7385; --line: #dfe3ea; --bg: #f5f7fa; --card: #fff;
+  --brand: #1f4e8c; --class: #e8edf6; --freed: #dff3e4; --makeup: #dce9fb; --danger: #b3261e;
+}
+* { box-sizing: border-box; }
+body { margin: 0; font: 15px/1.5 system-ui, "Segoe UI", Roboto, sans-serif; color: var(--ink); background: var(--bg); }
+.topbar { display: flex; flex-wrap: wrap; gap: 16px; align-items: center; padding: 10px 24px;
+  background: var(--brand); color: #fff; }
+.topbar a { color: #fff; text-decoration: none; }
+.brand { font-size: 18px; margin-right: 12px; }
+nav { display: flex; flex-wrap: wrap; gap: 14px; flex: 1; }
+nav a { opacity: .85; } nav a:hover { opacity: 1; text-decoration: underline; }
+.who { font-size: 14px; } .who a { margin-left: 10px; text-decoration: underline; }
+.role { background: rgba(255,255,255,.2); padding: 1px 6px; border-radius: 4px; font-size: 11px; }
+.badge { background: #f6b93b; color: #222; border-radius: 10px; padding: 0 7px; font-size: 12px; }
+main { max-width: 1150px; margin: 24px auto; padding: 0 16px; }
+footer { text-align: center; color: var(--muted); font-size: 12px; padding: 24px; }
+h1 { font-size: 22px; margin: 0 0 12px; } h2 { font-size: 18px; margin-top: 28px; }
+.card { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 16px 18px; margin-bottom: 16px; }
+.narrow { max-width: 380px; margin: 40px auto; }
+.muted { color: var(--muted); } .small { font-size: 13px; } .hidden { display: none !important; }
+label { display: block; margin: 10px 0; font-weight: 500; }
+input, select { display: block; width: 100%; padding: 8px 10px; margin-top: 4px; border: 1px solid var(--line);
+  border-radius: 6px; font: inherit; background: #fff; }
+form.inline { display: flex; flex-wrap: wrap; gap: 8px; } form.inline > * { width: auto; flex: 1 1 140px; margin: 0; }
+button { background: var(--brand); color: #fff; border: 0; border-radius: 6px; padding: 9px 16px; font: inherit; cursor: pointer; }
+button.danger { background: var(--danger); padding: 5px 10px; font-size: 13px; }
+.toggle { display: flex; gap: 20px; } .toggle label { display: flex; gap: 6px; align-items: center; }
+.toggle input { width: auto; display: inline; margin: 0; }
+.flash { padding: 10px 14px; border-radius: 8px; margin-bottom: 12px; border: 1px solid; }
+.flash.success { background: #e7f6ec; border-color: #9fd5ae; }
+.flash.error { background: #fdecea; border-color: #f2b1ab; }
+.flash.info { background: #eaf2fd; border-color: #a9c6f0; }
+.scroll { overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; background: #fff; }
+th, td { border: 1px solid var(--line); padding: 7px 9px; text-align: left; font-size: 14px; vertical-align: top; }
+th { background: #f0f3f8; }
+.grid td { min-width: 120px; height: 52px; }
+.cell { font-size: 13px; }
+.cell.class { background: var(--class); } .cell.freed { background: var(--freed); font-weight: 600; }
+.cell.makeup { background: var(--makeup); font-weight: 600; } .cell.empty { color: #b0b6c3; }
+.legend { display: flex; gap: 10px; margin: 10px 0; flex-wrap: wrap; }
+.legend .cell { padding: 3px 10px; border-radius: 4px; border: 1px solid var(--line); }
+.daybar { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 8px; }
+.daybar a { padding: 5px 10px; border: 1px solid var(--line); border-radius: 6px; background: #fff;
+  color: var(--ink); text-decoration: none; font-size: 13px; }
+.daybar a.active { background: var(--brand); color: #fff; border-color: var(--brand); }
+.days { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 14px; }
+.tag { padding: 2px 8px; border-radius: 10px; font-size: 12px; border: 1px solid var(--line); }
+.tag.pending { background: #fff4d6; } .tag.fulfilled { background: var(--freed); } .tag.freed { background: var(--freed); }
+.inbox { list-style: none; padding: 0; }
+.inbox li { background: #fff; border: 1px solid var(--line); border-radius: 8px; padding: 10px 14px; margin-bottom: 8px; }
+.inbox li.unread { border-left: 4px solid var(--brand); }
+.inbox small { display: block; }

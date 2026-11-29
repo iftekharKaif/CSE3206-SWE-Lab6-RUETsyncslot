@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}RUET SyncSlot{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="{{ url_for('dashboard.index') }}">RUET <b>SyncSlot</b></a>
+  {% if current_user %}
+  <nav>
+    <a id="nav-dashboard" href="{{ url_for('dashboard.index') }}">Dashboard</a>
+    <a id="nav-routine" href="{{ url_for('dashboard.routine') }}">Routine</a>
+    {% if current_user.role in ('teacher', 'admin') %}
+    <a id="nav-cancel" href="{{ url_for('cancel.index') }}">Cancel Class</a>
+    {% endif %}
+    {% if current_user.role in ('teacher', 'cr') %}
+    <a id="nav-request" href="{{ url_for('requests.index') }}">Request Room</a>
+    {% endif %}
+    <a id="nav-queue" href="{{ url_for('requests.queue') }}">Queues</a>
+    <a id="nav-notifications" href="{{ url_for('notifications.index') }}">Notifications
+      {% if unread %}<span class="badge" id="unread">{{ unread }}</span>{% endif %}</a>
+  </nav>
+  <div class="who">{{ current_user.full_name }} <span class="role">{{ current_user.role|upper }}</span>
+    <a id="logout" href="{{ url_for('auth.logout') }}">Logout</a></div>
+  {% endif %}
+</header>
+<main>
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% for category, message in messages %}
+      <div class="flash {{ category }}">{{ message }}</div>
+    {% endfor %}
+  {% endwith %}
+  {% block content %}{% endblock %}
+</main>
+<footer>RUET SyncSlot &middot; CSE 3206 Software Engineering Sessional</footer>
+</body>
+</html>
