@@ -19,4 +19,6 @@ class ConflictValidator:
         if entry is not None:
             if not self.repo.is_cancelled(entry.id, iso_date):
                 return False  # regular class is still running
+        if self.repo.booking_exists_for_section(section, iso_date, period):
+            return False  # already has a makeup class at that time
         return True

@@ -41,3 +41,8 @@ def test_path3_own_class_cancelled_is_free():
     validator, repo = make_validator(entry=CLASS, cancelled=True, booked=False)
     assert validator.is_free("SEC-A", DATE, 1) is True
     repo.is_cancelled.assert_called_once_with(7, DATE)
+
+
+def test_path4_existing_makeup_booking_is_busy():
+    validator, _ = make_validator(entry=None, booked=True)
+    assert validator.is_free("SEC-A", DATE, 1) is False
