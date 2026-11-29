@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block title %}Login · SyncSlot{% endblock %}
+{% block content %}
+<div class="card narrow">
+  <h1>Sign in</h1>
+  <p class="muted">Smart Room &amp; Lab Allocation System, Dept. of CSE, RUET</p>
+  <form method="post">
+    <label>Username <input id="username" name="username" required autofocus></label>
+    <label>Password <input id="password" name="password" type="password" required></label>
+    <button id="login-btn" type="submit">Login</button>
+  </form>
+  <details class="muted small">
+    <summary>Demo accounts</summary>
+    admin / admin123 &middot; rahman, akter, hasan / teacher123 &middot; cr_a, cr_b, cr_c / cr123
+  </details>
+</div>
+{% endblock %}
