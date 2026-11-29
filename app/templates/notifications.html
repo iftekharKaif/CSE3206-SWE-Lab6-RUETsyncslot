@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Notifications</h1>
+<ul class="inbox" id="inbox">
+  {% for n in items %}
+  <li class="{{ 'unread' if not n['is_read'] }}">{{ n['message'] }}
+    <small class="muted">{{ n['created_at'][:16]|replace('T', ' ') }}</small></li>
+  {% else %}<li class="muted">No notifications yet.</li>{% endfor %}
+</ul>
+{% endblock %}

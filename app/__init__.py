@@ -30,10 +30,11 @@ def create_app(config_object=Config, **overrides):
 
     app.teardown_appcontext(close_connection)
 
-    from .routes import auth, cancel, dashboard
+    from .routes import auth, cancel, dashboard, notifications
     app.register_blueprint(auth.bp)
     app.register_blueprint(dashboard.bp)
     app.register_blueprint(cancel.bp)
+    app.register_blueprint(notifications.bp)
 
     @app.cli.command("reset-db")
     def reset_db_command():
