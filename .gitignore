@@ -1,0 +1,22 @@
+__pycache__/
+*.pyc
+.venv/
+venv/
+instance/
+*.db
+.coverage
+coverage.xml
+htmlcov/
+.pytest_cache/
+.idea/
+.vscode/
+# LaTeX build files
+*.aux
+*.log
+*.out
+*.toc
+*.lof
+*.lot
+*.synctex.gz
+*.fls
+*.fdb_latexmk
