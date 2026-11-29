@@ -1,0 +1,2133 @@
+%% =====================================================================
+%%  RUET SyncSlot -- Project Report (CSE 3206 Software Engineering Sessional)
+%%  Compile with pdfLaTeX (Overleaf: default settings). Run twice for references.
+%%  Screenshots: put PNG files in figures/ with the names shown in the
+%%  placeholder boxes -- they replace the boxes automatically.
+%% =====================================================================
+\documentclass[11pt,a4paper]{report}
+
+%% ---------- page & fonts ----------
+\usepackage[a4paper,top=2cm,bottom=2.2cm,left=2.2cm,right=2.2cm,footskip=0.9cm]{geometry}
+\usepackage[utf8]{inputenc}
+\usepackage{microtype}
+\usepackage{setspace}
+\setstretch{1.0}
+\setlength{\parskip}{3pt}
+\setlength{\parindent}{0pt}
+\setlength{\emergencystretch}{2em}
+
+%% ---------- colour, graphics, diagrams ----------
+\usepackage[table]{xcolor}
+\usepackage{graphicx}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,shapes.geometric,shapes.multipart,
+  calc,fit,backgrounds,shadows,decorations.pathreplacing}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+\usepackage{pgfgantt}
+
+%% ---------- tables, lists, captions ----------
+\usepackage{array,booktabs,tabularx,longtable,multirow,makecell}
+\usepackage{enumitem}
+\setlist{itemsep=1pt,topsep=2pt,parsep=0pt}
+\usepackage{float}
+%% pack floats tightly (fewer half-empty pages)
+\renewcommand{\topfraction}{0.92}\renewcommand{\bottomfraction}{0.8}
+\renewcommand{\textfraction}{0.06}\renewcommand{\floatpagefraction}{0.85}
+\setcounter{topnumber}{3}\setcounter{bottomnumber}{2}\setcounter{totalnumber}{5}
+\setlength{\textfloatsep}{10pt plus 2pt minus 3pt}\setlength{\floatsep}{8pt plus 2pt minus 2pt}
+\setlength{\intextsep}{8pt plus 2pt minus 2pt}
+\setlength{\abovecaptionskip}{4pt}\setlength{\belowcaptionskip}{2pt}
+\usepackage[font=small,labelfont=bf]{caption}
+\usepackage{amsmath}
+
+%% ---------- code ----------
+\usepackage{listings}
+
+%% ---------- headings, header/footer, links (all text black) ----------
+\usepackage{titlesec}
+%% every chapter starts on a new page; title centred, no rule
+\titleformat{\chapter}[block]{\normalfont\Large\bfseries\filcenter}{\thechapter.\ }{0pt}{}
+\titlespacing*{\chapter}{0pt}{0pt}{12pt}
+\titleformat{\section}{\normalfont\large\bfseries}{\thesection}{0.6em}{}
+\titlespacing*{\section}{0pt}{10pt}{4pt}
+\titleformat{\subsection}{\normalfont\normalsize\bfseries}{\thesubsection}{0.6em}{}
+\titlespacing*{\subsection}{0pt}{8pt}{3pt}
+\titlespacing*{\paragraph}{0pt}{4pt}{0.8em}
+\usepackage{fancyhdr}
+\newcommand{\grouptag}{Roll: 2203149}
+\newcommand{\repolink}{\mbox{\url{https://github.com/iftekharKaif/CSE3206-SWE-Lab6-RUETsyncslot.git}}}
+\pagestyle{fancy}
+\fancyhf{}
+\cfoot{\thepage}
+\rfoot{\textcolor{tagblue}{\bfseries\grouptag}}
+\renewcommand{\headrulewidth}{0pt}
+\fancypagestyle{plain}{\fancyhf{}\cfoot{\thepage}\rfoot{\textcolor{tagblue}{\bfseries\grouptag}}\renewcommand{\headrulewidth}{0pt}}
+\usepackage[colorlinks=true,linkcolor=black,urlcolor=black,citecolor=blue]{hyperref}
+\renewcommand{\bibname}{References}
+
+%% ---------- colour palette (used only in tables, diagrams, code, charts) ----------
+\definecolor{tagblue}{HTML}{1F3FD1}  \definecolor{deptblue}{HTML}{1A9BD7}  \definecolor{tochead}{HTML}{E4EAF4}
+\definecolor{cBlue}{HTML}{1F4E8C}   \definecolor{cBlueL}{HTML}{DCE6F4}
+\definecolor{cTeal}{HTML}{1E8C7E}   \definecolor{cTealL}{HTML}{D6EFEB}
+\definecolor{cOrange}{HTML}{D9622B} \definecolor{cOrangeL}{HTML}{FBE2D6}
+\definecolor{cAmber}{HTML}{E0A100}  \definecolor{cAmberL}{HTML}{FCF0CC}
+\definecolor{cPurple}{HTML}{6D4C9F} \definecolor{cPurpleL}{HTML}{E9E2F3}
+\definecolor{cRed}{HTML}{B3261E}    \definecolor{cRedL}{HTML}{F8DEDB}
+\definecolor{cGreen}{HTML}{2E7D32}  \definecolor{cGreenL}{HTML}{DDEFDD}
+\definecolor{cGray}{HTML}{5F6670}   \definecolor{cGrayL}{HTML}{F2F4F7}
+\definecolor{codebg}{HTML}{F7F8FA}
+\definecolor{headred}{HTML}{F6D3CF}
+
+%% ---------- coloured tables ----------
+\newcommand{\hd}[1]{\textbf{#1}}
+\newcommand{\hrow}{\rowcolor{headred}}   % light reddish header row
+\renewcommand{\arraystretch}{1.2}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+\newcolumntype{C}[1]{>{\centering\arraybackslash}p{#1}}
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+
+%% ---------- code listings ----------
+\lstdefinestyle{base}{
+  basicstyle=\ttfamily\footnotesize, backgroundcolor=\color{codebg}, aboveskip=5pt, belowskip=3pt,
+  frame=single, rulecolor=\color{cBlue!50}, framesep=4pt, xleftmargin=6pt, xrightmargin=4pt,
+  numbers=left, numberstyle=\tiny\color{cGray}, numbersep=6pt,
+  keywordstyle=\color{cBlue}\bfseries, commentstyle=\color{cGreen}\itshape,
+  stringstyle=\color{cOrange}, showstringspaces=false, breaklines=true,
+  tabsize=4, columns=fullflexible, keepspaces=true, captionpos=b,
+  literate={·}{{$\cdot$}}1 {→}{{$\rightarrow$}}1 {—}{{---}}1 {–}{{--}}1}
+\lstdefinestyle{py}{style=base, language=Python,
+  morekeywords={self,None,True,False,with,as,assert,yield,lambda},
+  emph={[2]@pytest,@bp,@dataclass,@abstractmethod,@wraps}, emphstyle={[2]\color{cPurple}}}
+\lstdefinelanguage{yaml}{keywords={true,false,on,name,runs-on,steps,uses,run,with,jobs,needs,strategy,matrix,if},
+  comment=[l]{\#}, morestring=[b]", morestring=[b]'}
+\lstdefinestyle{yml}{style=base, language=yaml}
+\lstdefinestyle{sql}{style=base, language=SQL, morekeywords={REFERENCES,AUTOINCREMENT,CHECK,UNIQUE,IF,EXISTS}}
+\lstdefinestyle{term}{style=base, numbers=none, backgroundcolor=\color{cGrayL},
+  basicstyle=\ttfamily\scriptsize, keywordstyle={}, commentstyle={}, stringstyle={}}
+\lstdefinestyle{diff}{style=base, numbers=none, language={}, keywordstyle={},
+  moredelim=**[il][\color{cRed}]{-}, moredelim=**[il][\color{cGreen}]{+},
+  moredelim=**[il][\color{cOrange}\bfseries]{@}}
+\lstdefinestyle{bad}{style=py, backgroundcolor=\color{cRedL!55}, rulecolor=\color{cRed}, framerule=1.2pt,
+  basicstyle=\ttfamily\footnotesize\color{cRed!75!black}, keywordstyle=\color{cRed}\bfseries,
+  commentstyle=\color{cRed!85!black}\itshape, stringstyle=\color{cRed!85!black}, numberstyle=\tiny\color{cRed}}
+\renewcommand{\lstlistingname}{Code}
+
+%% ---------- screenshot placeholders (auto-replaced when the file exists) ----------
+\newcommand{\shotbox}[3]{% file, description, width
+  \IfFileExists{figures/#1}{\includegraphics[width=#3]{figures/#1}}{%
+    \fcolorbox{cGray}{cGrayL}{\parbox[c][3.4cm][c]{\dimexpr#3-2\fboxsep-2\fboxrule\relax}{\centering
+      {\large\textbf{Screenshot placeholder}}\\[4pt]\footnotesize #2\\[5pt]
+      \scriptsize\texttt{figures/\detokenize{#1}}}}}}
+%% one full-width screenshot
+\newcommand{\screenshot}[3][\textwidth]{%
+  \begin{figure}[H]\centering\shotbox{#2}{#3}{#1}\caption{#3}\label{fig:#2}\end{figure}}
+%% two screenshots side by side
+\newcommand{\screenshotpair}[4]{% file1, caption1, file2, caption2
+  \begin{figure}[H]\centering
+  \begin{minipage}[t]{0.49\textwidth}\centering\shotbox{#1}{#2}{\linewidth}\caption{#2}\label{fig:#1}\end{minipage}\hfill
+  \begin{minipage}[t]{0.49\textwidth}\centering\shotbox{#3}{#4}{\linewidth}\caption{#4}\label{fig:#3}\end{minipage}
+  \end{figure}}
+
+%% ---------- TikZ styles ----------
+\tikzset{
+  box/.style={draw=#1, fill=#1L, rounded corners=3pt, thick, align=center, font=\small, inner sep=5pt},
+  box/.default=cBlue,
+  arr/.style={-{Stealth[length=2.6mm]}, thick, draw=cGray},
+  darr/.style={-{Stealth[length=2.6mm]}, thick, dashed, draw=cGray},
+  umlclass/.style={draw=#1, rectangle split, rectangle split parts=3,
+    rectangle split part fill={#1L,white,white}, font=\scriptsize\ttfamily,
+    align=left, inner sep=3pt, thick},
+  umlclass/.default=cBlue,
+  inherit/.style={-{Triangle[open,length=3mm,width=3mm]}, thick, draw=cGray},
+  realize/.style={-{Triangle[open,length=3mm,width=3mm]}, thick, dashed, draw=cGray},
+  assoc/.style={-{Straight Barb[length=2mm]}, thick, draw=cGray},
+  compose/.style={{Diamond[length=3mm,width=2.4mm]}-{Straight Barb[length=2mm]}, thick, draw=cGray},
+  depend/.style={-{Straight Barb[length=2mm]}, thick, dashed, draw=cGray},
+}
+\newcommand{\umltitle}[1]{\textbf{#1}}
+\newcommand{\stereo}[1]{{\tiny$\langle\langle$#1$\rangle\rangle$}}
+
+\newcommand{\codeus}{\textunderscore\allowbreak}
+\newcommand{\code}[1]{{\let\_\codeus\texttt{#1}}}   % inline code; may break after underscores
+\newcommand{\mem}[1]{\textbf{#1}}
+
+\begin{document}
+
+%% =====================================================================
+%%  COVER PAGE  (same format as Lab Report 3)
+%% =====================================================================
+\begin{titlepage}
+\begin{tikzpicture}[remember picture, overlay]
+  \node[opacity=0.13] at ([yshift=-1.2cm]current page.center)
+    {\IfFileExists{figures/ruet_logo.png}{\includegraphics[width=0.78\paperwidth]{figures/ruet_logo.png}}{}};
+\end{tikzpicture}
+\centering
+{\large Heaven's Light is Our Guide\par}
+\vspace{0.35cm}
+\IfFileExists{figures/ruet_logo.png}{\includegraphics[width=4.2cm]{figures/ruet_logo.png}}{\fbox{\parbox[c][5cm][c]{4.2cm}{\centering RUET logo}}}\par
+\vspace{0.45cm}
+{\Large\bfseries Rajshahi University of Engineering \& Technology\par}
+\vspace{0.3cm}
+{\Large\bfseries\color{deptblue} Department of Computer Science \& Engineering\par}
+\vspace{0.45cm}
+{\Large\bfseries PROJECT REPORT\par}
+\vspace{0.45cm}
+\begin{tikzpicture}
+  \node[draw=deptblue, line width=0.9pt, double=white, double distance=1.8pt, rounded corners=7pt,
+        fill=cBlueL!40, inner xsep=12pt, inner ysep=11pt, text width=0.84\textwidth, align=center] (labbox) {%
+    {\large\bfseries\color{deptblue} Lab No.\ 6}\\[6pt]
+    {\Large\bfseries RUET SyncSlot}\\[3pt]
+    {\large Smart Room \& Lab Allocation System (Full SDLC Project)}\\[7pt]
+    {\color{deptblue}\rule{0.5\linewidth}{0.5pt}}\\[5pt]
+    {\small\bfseries GitHub Repository}\\[3pt]
+    \repolink};
+\end{tikzpicture}\par
+\vspace{0.55cm}
+{\large
+\begin{tabular}{@{}l@{\hspace{0.9em}}c@{\hspace{0.9em}}l@{}}
+Course Title & : & Software Engineering Sessional\\[2pt]
+Course Code & : & CSE 3206\\[2pt]
+Date of Submission & : & 30 November 2026\\
+\end{tabular}\par}
+\vspace{0.9cm}
+\begin{minipage}[t]{0.55\textwidth}\raggedright
+{\large\bfseries Submitted By:}\\[14pt]
+{\large\bfseries Md.\ Iftekhar Hossain Kaif}\\
+Roll: 2203149\\
+Section: C\\
+Department of CSE, RUET
+\end{minipage}\hfill
+\begin{minipage}[t]{0.4\textwidth}\raggedleft
+{\large\bfseries Submitted To:}\\[14pt]
+{\large\bfseries Farjana Parvin}\\
+Assistant Professor\\
+Department of CSE\\
+RUET
+\end{minipage}
+\end{titlepage}
+
+%% =====================================================================
+\chapter{Introduction}
+%% =====================================================================
+\section{Problem Statement}
+RUET's CSE department faces frequent scheduling conflicts caused by makeup classes, class tests and shifted hardware
+sessionals. When a regular class is cancelled, the room remains empty because nobody else knows it is free, while other
+sections struggle to find an available slot. Requests are handled informally (phone calls, messenger groups) and the
+same room can be promised to two groups.
+
+\section{Solution Vision}
+RUET SyncSlot is a centralised scheduling application that digitises the static weekly routine of the CSE department.
+Teachers can manually free a slot when a class is cancelled. At the same time, Class Representatives (CRs) and teachers
+can request a room, and a smart FCFS allocation engine fills each freed slot fairly and instantly. The product has five
+functional modules with persistent storage and is designed to be easy to extend; deployment, RUET single sign-on, SMS
+and a mobile app are future work.
+
+\section{Technology Stack}
+\begin{table}[H]\centering\small
+\caption{Technology stack}\label{tab:stack}
+\begin{tabularx}{\textwidth}{|L{3.4cm}|L{3.6cm}|Y|}\hline
+\hrow\hd{Layer} & \hd{Technology} & \hd{Why I chose it}\\\hline
+Language & Python 3.11/3.12 & I know it well; short code; good test tooling\\\hline
+Web framework & Flask 3 + Jinja2~\cite{flask} & Small and easy to understand completely\\\hline
+Database & SQLite (built-in \code{sqlite3}) & Zero installation, persistent single file, real SQL constraints\\\hline
+Unit testing & pytest~\cite{pytest}, \code{unittest.mock} & Fixtures, parametrised tests, mocks in the standard library\\\hline
+Coverage & pytest-cov (coverage.py) & Statement coverage summary in terminal and CI\\\hline
+UI testing & Selenium WebDriver 4~\cite{selenium} & End-to-end browser test (headless Chrome)\\\hline
+CI/CD (new tool) & GitHub Actions~\cite{gha} & Runs all tests on every push and pull request\\\hline
+Version control & Git~\cite{progit}, GitHub (PRs, reviews, branch protection, releases) & Traceability, safe history and self-review\\\hline
+AI assistance & Claude (Anthropic) & Supporting boilerplate and edge-case ideas only (Section~\ref{sec:ai})\\\hline
+\end{tabularx}
+\end{table}
+
+%% =====================================================================
+\clearpage
+\chapter{Requirement Analysis and Prototype}\label{ch:req}
+%% =====================================================================
+
+\section{Stakeholders and Actors}
+\begin{table}[H]\centering\small
+\caption{Actors of the system}\label{tab:actors}
+\begin{tabularx}{\textwidth}{|L{3cm}|Y|}\hline
+\hrow\hd{Actor} & \hd{Description and goals}\\\hline
+Admin & Departmental office staff. Maintains the static weekly routine, can cancel any class.\\\hline
+Teacher & Cancels own classes (frees slots) and requests rooms for makeup classes or sessionals.\\\hline
+Class Representative (CR) & Requests a room on behalf of a section; receives cancellation notices.\\\hline
+E-mail service & External system that delivers notification e-mails.\\\hline
+\end{tabularx}
+\end{table}
+
+\section{Functional Requirements}
+The system implements the five functional modules of the proposal, each with persistent storage in SQLite.
+Requirements are split into functional and non-functional ones as described in~\cite{sommerville}.
+
+\begin{table}[H]\centering\small
+\caption{Functional requirements}\label{tab:fr}
+\begin{tabularx}{\textwidth}{|L{1.3cm}|L{3.4cm}|Y|}\hline
+\hrow\hd{ID} & \hd{Module} & \hd{Requirement}\\\hline
+FR-1.1 & Identity \& Routine & Users log in with username and password; passwords are stored as salted hashes.\\\hline
+FR-1.2 & Identity \& Routine & The system distinguishes the roles Admin, Teacher and CR and restricts pages by role.\\\hline
+FR-1.3 & Identity \& Routine & The static weekly routine (day, period, room, section, course, teacher) is stored and shown as a weekly list and as a daily room-occupancy grid.\\\hline
+FR-1.4 & Identity \& Routine & The Admin can add routine entries; a room or a section cannot be used twice in the same period.\\\hline
+FR-2.1 & FCFS Allocation & A user can submit an ``Any Room'' or a ``Specific Room'' request (dual queue).\\\hline
+FR-2.2 & FCFS Allocation & A new request is served immediately from already-freed slots, earliest slot first; otherwise it is queued.\\\hline
+FR-2.3 & FCFS Allocation & When a slot is freed, the oldest fitting request across the any-room queue and that room's queue is served.\\\hline
+FR-2.4 & FCFS Allocation & A freed slot can be allocated to at most one request (no double booking).\\\hline
+FR-3.1 & Manual Cancellation & A teacher can cancel an upcoming class of their own; the Admin can cancel any class.\\\hline
+FR-3.2 & Manual Cancellation & Cancelling a class in the past, on a wrong weekday or twice is rejected.\\\hline
+FR-4.1 & Conflict Validator & A section cannot receive a slot in a period where it has a routine class, unless that class is cancelled on that date.\\\hline
+FR-4.2 & Conflict Validator & A section cannot receive two makeup bookings in the same period.\\\hline
+FR-5.1 & Notification & The requester is notified when a request is fulfilled or queued.\\\hline
+FR-5.2 & Notification & The CRs of a section are notified when their class is cancelled.\\\hline
+FR-5.3 & Notification & Notifications are stored in an in-app inbox (with unread counter) and sent by e-mail.\\\hline
+\end{tabularx}
+\end{table}
+
+\section{Non-Functional Requirements}
+\begin{table}[H]\centering\small
+\caption{Non-functional requirements}\label{tab:nfr}
+\begin{tabularx}{\textwidth}{|L{1.3cm}|L{2.8cm}|Y|}\hline
+\hrow\hd{ID} & \hd{Quality} & \hd{Requirement and how it is met}\\\hline
+NFR-1 & Performance & An allocation decision completes in under 1 second for 200 pending requests (indexed SQL queries, no polling).\\\hline
+NFR-2 & Reliability & A slot is claimed with an atomic conditional \code{UPDATE} (optimistic lock), so two simultaneous requests can never get the same slot.\\\hline
+NFR-3 & Security & Passwords hashed with Werkzeug (scrypt); every page checks login and role; SQL uses parameter binding (no SQL injection).\\\hline
+NFR-4 & Usability & A first-time user can submit a request in under 1 minute; colour-coded occupancy grid; works on a phone screen.\\\hline
+NFR-5 & Maintainability & Layered design (routes $\rightarrow$ services $\rightarrow$ repository); new request types or notification channels are added by subclassing (Open/Closed principle).\\\hline
+NFR-6 & Testability & External dependencies (database, e-mail, clock) are injected so that they can be mocked; statement coverage $\geq 90\,\%$ enforced in CI.\\\hline
+NFR-7 & Portability & Runs on Windows, Linux and macOS with Python 3.11+; database is one SQLite file.\\\hline
+NFR-8 & Availability of data & Data persists across restarts; the database can be reset to demo data with one command.\\\hline
+\end{tabularx}
+\end{table}
+
+\section{User Stories}
+\begin{table}[H]\centering\small
+\caption{User stories with acceptance criteria and delivery increment}\label{tab:stories}
+\begin{tabularx}{\textwidth}{|L{0.9cm}|L{6.1cm}|Y|C{0.8cm}|}\hline
+\hrow\hd{ID} & \hd{User story} & \hd{Acceptance criteria} & \hd{Inc.}\\\hline
+US-1 & As a \textbf{CR}, I want to request ``Any Available Room'' so that the system instantly assigns me the first cancelled slot chronologically. & If a free slot exists and my section has no class then, I get it at once and a notification; otherwise I am queued. & 2\\\hline
+US-2 & As a \textbf{Teacher}, I want to request ``CSE Lab 2'' specifically so that my hardware sessional is booked only when that lab is freed. & The request is never given another room; it is served when Lab 2 is freed and my section is free. & 2\\\hline
+US-3 & As a \textbf{Teacher}, I want to free an upcoming class with one click so that the room is not wasted. & The slot appears as ``Freed'' on the grid and queued requests are served immediately. & 1\\\hline
+US-4 & As a \textbf{CR}, I want to be told when my class is cancelled so that I can inform my section. & The CR inbox shows a message with course, date and period. & 3\\\hline
+US-5 & As a \textbf{CR}, I do not want a makeup class at a time my section already has a class. & The engine skips my request for clashing slots and keeps it queued. & 2\\\hline
+US-6 & As an \textbf{Admin}, I want to maintain the weekly routine so that the system reflects reality. & Duplicate room/section in a period is rejected with a message. & 1\\\hline
+US-7 & As any \textbf{user}, I want to see the room occupancy of a day as a grid so that I can see free and booked rooms. & Grid shows classes, freed slots and makeup bookings in different colours. & 1\\\hline
+US-8 & As any \textbf{user}, I want to see the queues so that I know my position. & Any-room queue and one queue per room, oldest first. & 3\\\hline
+\end{tabularx}
+\end{table}
+
+\clearpage
+\section{Prototype / Mock-up}
+Before coding, I drew a low-fidelity mock-up and reviewed it before starting the first increment. It fixed two ideas from the proposal:
+a calendar-grid dashboard with real-time room occupancy, and a toggle-based request form for ``General'' versus
+``Specific'' bookings. The final UI (Chapter~\ref{ch:demo}) follows this mock-up closely.
+
+\begin{figure}[H]\centering
+\begin{tikzpicture}[x=1cm,y=1cm]
+  % browser frame
+  \draw[thick, draw=cGray, fill=white, rounded corners=4pt] (0,0) rectangle (15.2,8.2);
+  \fill[cGrayL, rounded corners=4pt] (0,7.6) rectangle (15.2,8.2);
+  \foreach \x/\c in {0.3/cRed,0.6/cAmber,0.9/cGreen} \fill[\c] (\x,7.9) circle (0.09);
+  \draw[draw=cGray, fill=white, rounded corners=2pt] (1.3,7.75) rectangle (8,8.05);
+  \node[font=\tiny\ttfamily, anchor=west] at (1.4,7.9) {syncslot.local/};
+  % top bar
+  \fill[cBlue] (0,7.0) rectangle (15.2,7.6);
+  \node[font=\footnotesize\bfseries, text=white, anchor=west] at (0.2,7.3) {RUET SyncSlot};
+  \node[font=\tiny, text=white, anchor=west] at (3.0,7.3) {Dashboard\enspace Routine\enspace Cancel Class\enspace Request Room\enspace Queues\enspace Notifications (2)};
+  \node[font=\tiny, text=white, anchor=east] at (15,7.3) {Dr.\ Rahman\enspace Logout};
+  % day chips
+  \node[font=\footnotesize\bfseries, anchor=west] at (0.3,6.6) {Room occupancy -- Sunday, 25 Oct};
+  \foreach \i/\d in {0/Thu,1/Fri,2/Sat,3/Sun,4/Mon,5/Tue,6/Wed}{
+     \pgfmathsetmacro{\xx}{0.3+\i*1.05}
+     \ifnum\i=3 \draw[fill=cBlue, draw=cBlue] (\xx,5.85) rectangle ++(0.95,0.4); \node[font=\tiny, text=white] at (\xx+0.47,6.05) {\d};
+     \else \draw[draw=cGray, fill=white] (\xx,5.85) rectangle ++(0.95,0.4); \node[font=\tiny] at (\xx+0.47,6.05) {\d}; \fi}
+  % grid
+  \foreach \c/\t in {0/Period,1/Room 301,2/Room 302,3/Room 303,4/CSE Lab 1,5/CSE Lab 2}{
+     \pgfmathsetmacro{\xx}{0.3+\c*2.45}
+     \draw[draw=cGray, fill=cGrayL] (\xx,5.2) rectangle ++(2.45,0.45);
+     \node[font=\tiny\bfseries] at (\xx+1.22,5.42) {\t};}
+  \foreach \r in {1,...,5}{
+     \pgfmathsetmacro{\yy}{5.2-\r*0.85}
+     \draw[draw=cGray, fill=cGrayL] (0.3,\yy) rectangle ++(2.45,0.85); \node[font=\tiny\bfseries] at (1.52,\yy+0.42) {P\r};
+     \foreach \c in {1,...,5}{ \pgfmathsetmacro{\xx}{0.3+\c*2.45} \draw[draw=cGray, fill=white] (\xx,\yy) rectangle ++(2.45,0.85);} }
+  \newcommand{\cellx}[4]{\fill[#3] ({0.3+#1*2.45+0.02},{5.2-#2*0.85+0.02}) rectangle ++(2.41,0.81);
+     \node[font=\tiny, align=center] at ({0.3+#1*2.45+1.22},{5.2-#2*0.85+0.42}) {#4};}
+  \cellx{1}{1}{cTealL}{\textbf{FREED}\\CSE 3201}
+  \cellx{2}{1}{cBlueL}{CSE 3203 · B}
+  \cellx{1}{2}{cBlueL}{CSE 3201 · B}
+  \cellx{3}{2}{cBlueL}{CSE 3205 · C}
+  \cellx{2}{3}{cBlueL}{CSE 3203 · A}
+  \cellx{3}{4}{cAmberL}{\textbf{MAKEUP}\\CSE 3205 · C}
+  \cellx{1}{4}{cBlueL}{CSE 3201 · C}
+  \cellx{2}{5}{cBlueL}{CSE 3203 · C}
+  % legend
+  \foreach \i/\c/\t in {0/cBlueL/Regular class,1/cTealL/Freed (bookable),2/cAmberL/Makeup booked}{
+     \fill[\c] (0.3+\i*3.2,0.3) rectangle ++(0.4,0.3); \node[font=\tiny, anchor=west] at (0.75+\i*3.2,0.45) {\t};}
+\end{tikzpicture}
+\caption{Mock-up 1 -- calendar-grid dashboard with colour-coded room occupancy}\label{fig:mock1}
+\end{figure}
+
+\begin{figure}[H]\centering
+\begin{tikzpicture}[x=1cm,y=1cm]
+  \draw[thick, draw=cGray, fill=white, rounded corners=4pt] (0,0) rectangle (15.2,5.6);
+  \fill[cBlue, rounded corners=4pt] (0,5.0) rectangle (15.2,5.6);
+  \node[font=\footnotesize\bfseries, text=white, anchor=west] at (0.2,5.3) {RUET SyncSlot \quad \normalfont\tiny Request Room};
+  % left: toggle form
+  \node[font=\footnotesize\bfseries, anchor=west] at (0.4,4.55) {Request a room};
+  \draw[draw=cBlue, fill=cBlueL, rounded corners=8pt] (0.4,3.7) rectangle (3.4,4.2); \node[font=\tiny\bfseries] at (1.9,3.95) {General (any room)};
+  \draw[draw=cGray, fill=white, rounded corners=8pt] (3.5,3.7) rectangle (6.5,4.2); \node[font=\tiny] at (5,3.95) {Specific room};
+  \node[font=\tiny, anchor=west] at (0.4,3.35) {Room (only for Specific)};
+  \draw[draw=cGray, dashed, fill=cGrayL] (0.4,2.75) rectangle (6.5,3.15); \node[font=\tiny, text=cGray, anchor=west] at (0.5,2.95) {CSE Lab 2 \quad $\nabla$};
+  \node[font=\tiny, anchor=west] at (0.4,2.45) {Section};
+  \draw[draw=cGray] (0.4,1.85) rectangle (6.5,2.25); \node[font=\tiny, anchor=west] at (0.5,2.05) {CSE-22-B};
+  \node[font=\tiny, anchor=west] at (0.4,1.55) {Course};
+  \draw[draw=cGray] (0.4,0.95) rectangle (6.5,1.35); \node[font=\tiny, anchor=west] at (0.5,1.15) {CSE 3203 makeup};
+  \draw[fill=cBlue, draw=cBlue, rounded corners=3pt] (0.4,0.3) rectangle (2.6,0.75); \node[font=\tiny\bfseries, text=white] at (1.5,0.52) {Submit request};
+  % right: my requests
+  \node[font=\footnotesize\bfseries, anchor=west] at (7.2,4.55) {My requests};
+  \foreach \c/\t/\w in {0/\#/0.6,1/Type/1.8,2/Status/1.6,3/Allocated slot/3.6}{}
+  \draw[draw=cGray, fill=cGrayL] (7.2,3.75) rectangle (14.8,4.2);
+  \node[font=\tiny\bfseries, anchor=west] at (7.3,3.97) {\#\quad Type\qquad\quad Status\qquad\qquad Allocated slot};
+  \draw[draw=cGray] (7.2,3.25) rectangle (14.8,3.75);
+  \node[font=\tiny, anchor=west] at (7.3,3.5) {4\quad\, Any room};
+  \fill[cGreenL, rounded corners=4pt] (9.75,3.35) rectangle (11.05,3.65); \node[font=\tiny] at (10.4,3.5) {Fulfilled};
+  \node[font=\tiny, anchor=west] at (11.3,3.5) {Room 301, 25 Oct, P1};
+  \draw[draw=cGray] (7.2,2.75) rectangle (14.8,3.25);
+  \node[font=\tiny, anchor=west] at (7.3,3.0) {3\quad\, CSE Lab 2};
+  \fill[cAmberL, rounded corners=4pt] (9.75,2.85) rectangle (11.05,3.15); \node[font=\tiny] at (10.4,3.0) {Pending};
+  \node[font=\tiny, anchor=west] at (11.3,3.0) {--};
+  \draw[draw=cGreen, fill=cGreenL, rounded corners=3pt] (7.2,1.6) rectangle (14.8,2.3);
+  \node[font=\tiny, align=left, anchor=west] at (7.3,1.95) {Flash message: ``Room allocated instantly! Check your notifications.''};
+\end{tikzpicture}
+\caption{Mock-up 2 -- toggle-based request form (General vs.\ Specific) and request status list}\label{fig:mock2}
+\end{figure}
+
+%% =====================================================================
+\clearpage
+\chapter{Process Model (Incremental Model)}\label{ch:process}
+%% =====================================================================
+
+\section{Chosen Model}
+\textbf{Incremental Model}~\cite{sommerville,pressman}
+
+\section{Reason of Selection}
+\begin{itemize}
+  \item The five functional modules can be built, tested and delivered as separate increments.
+  \item It needs no team roles or meetings, so it suits a solo developer.
+  \item Core modules are built early, which gives working software soon and reduces risk.
+  \item Claude helps only with small boilerplate tasks in each increment, which I review and test.
+\end{itemize}
+
+\section{Why Other Models Are Not Suitable}
+\noindent\begin{minipage}{\linewidth}
+\textbf{Waterfall}
+\begin{itemize}
+  \item Needs all requirements fixed at the start, but my FCFS and clash rules were refined while building.
+  \item Working software and testing come very late, so problems are found late.
+\end{itemize}
+\end{minipage}\par\smallskip
+
+\noindent\begin{minipage}{\linewidth}
+\textbf{Spiral}
+\begin{itemize}
+  \item Made for large, high-risk projects with formal risk analysis in every cycle.
+  \item Its planning and documentation overhead is too heavy for one developer.
+\end{itemize}
+\end{minipage}\par\smallskip
+
+\noindent\begin{minipage}{\linewidth}
+\textbf{Prototype}
+\begin{itemize}
+  \item Suits unclear requirements, but my main requirements were known from the start.
+  \item Repeated or throwaway prototypes cost time and can weaken design and tests.
+  \item I used a mock-up only to fix the user interface.
+\end{itemize}
+\end{minipage}\par\smallskip
+
+\noindent\begin{minipage}{\linewidth}
+\textbf{Agile XP}
+\begin{itemize}
+  \item Depends on pair programming and an on-site customer, which I do not have.
+  \item Using Claude as a full-time pair would go beyond its minimal supporting role.
+  \item I borrowed only its test-first and continuous integration practices.
+\end{itemize}
+\end{minipage}\par\smallskip
+
+\noindent\begin{minipage}{\linewidth}
+\textbf{Agile Scrum}
+\begin{itemize}
+  \item Built around a team with a Product Owner, a Scrum Master and Developers.
+  \item Daily Scrums, reviews and retrospectives add little value for one person.
+\end{itemize}
+\end{minipage}\par\smallskip
+
+\noindent\begin{minipage}{\linewidth}
+\textbf{Kanban}
+\begin{itemize}
+  \item Manages a continuous flow of tasks without requiring fixed increments.
+  \item My dependent modules and fixed deadline need a planned build order with milestones.
+\end{itemize}
+\end{minipage}\par\smallskip
+
+%% =====================================================================
+\clearpage
+\chapter{Software Metrics: Function Points and COCOMO}\label{ch:metrics}
+%% =====================================================================
+The size was estimated with Function Point Analysis (FPA), converted to LOC and used in Basic and Intermediate COCOMO~\cite{boehm,pressman}.
+
+\section{Unadjusted Function Points (UFP)}
+\begin{table}[H]\centering\small
+\caption{Function types and UFP calculation (IFPUG weights)}\label{tab:ufp}
+\begin{tabularx}{\textwidth}{|l|Y|c|c|c|c|}
+\hline\hrow
+\hd{Type} & \hd{Items identified} & \hd{Count} & \hd{Complexity} & \hd{Weight} & \hd{FP}\\\hline
+EI  & Login, Request Room, Cancel Slot, Add Routine entry & 4 & Average & 4 & 16\\\hline
+EO  & Notification alerts, room-occupancy/routine grid, booking confirmation & 3 & Average & 5 & 15\\\hline
+EQ  & Check room status (queues), check own requests & 2 & Low & 3 & 6\\\hline
+ILF & User DB, Routine DB, Queue DB (requests, slots, bookings, notifications) & 3 & Average & 10 & 30\\\hline
+EIF & E-mail gateway configuration & 1 & Low & 5 & 5\\\hline
+\multicolumn{5}{|r|}{\textbf{Total UFP}} & \textbf{72}\\\hline
+\end{tabularx}
+\end{table}
+
+\section{Value Adjustment Factor (VAF)}
+\begin{table}[H]\centering\small
+\caption{General system characteristics (degree of influence 0--5)}\label{tab:gsc}
+\begin{tabular}{|c|l|c||c|l|c|}
+\hline\hrow
+\hd{\#} & \hd{Characteristic} & \hd{DI} & \hd{\#} & \hd{Characteristic} & \hd{DI}\\\hline
+1 & Data communications & 3 & 8 & On-line update & 4\\\hline
+2 & Distributed data processing & 1 & 9 & Complex processing & 4\\\hline
+3 & Performance & 3 & 10 & Reusability & 3\\\hline
+4 & Heavily used configuration & 2 & 11 & Installation ease & 2\\\hline
+5 & Transaction rate & 3 & 12 & Operational ease & 3\\\hline
+6 & On-line data entry & 5 & 13 & Multiple sites & 1\\\hline
+7 & End-user efficiency & 4 & 14 & Facilitate change & 2\\\hline
+\multicolumn{5}{|r|}{\textbf{Total Degree of Influence (TDI)}} & \textbf{40}\\\hline
+\end{tabular}
+\end{table}
+\begin{align*}
+\text{VAF} &= 0.65 + 0.01 \times \text{TDI} = 0.65 + 0.01 \times 40 = 1.05\\
+\text{FP}  &= \text{UFP} \times \text{VAF} = 72 \times 1.05 = 75.6 \approx \mathbf{76\ FP}\\
+\text{LOC} &= \text{FP} \times 20\ \text{LOC/FP} = 75.6 \times 20 \approx 1512\ \text{LOC} \approx \mathbf{1.5\ KLOC}
+\end{align*}
+(20 LOC/FP is a typical factor for Python with a high-level web framework.)
+
+\section{Basic COCOMO (Organic Mode)}
+Small project, familiar problem, flexible requirements, so organic mode: $a=2.4,\ b=1.05,\ c=2.5,\ d=0.38$.
+\begin{align*}
+E &= a\,(\text{KLOC})^{b} = 2.4 \times 1.5^{1.05} = 2.4 \times 1.531 = \mathbf{3.67\ PM}\\
+T_{dev} &= c\,E^{d} = 2.5 \times 3.67^{0.38} = 2.5 \times 1.640 = \mathbf{4.10\ months}\\
+\text{Staff} &= E / T_{dev} = 3.67 / 4.10 = \mathbf{0.90\ persons}
+\end{align*}
+
+\section{Intermediate COCOMO}
+Organic mode: $a=3.2$, $b=1.05$. Ratings of the 15 cost drivers:
+\begin{table}[H]\centering\small
+\caption{Intermediate COCOMO cost drivers}\label{tab:drivers}
+\begin{tabular}{|l|l|c|c||l|l|c|c|}
+\hline\hrow
+\hd{Driver} & \hd{Meaning} & \hd{Rating} & \hd{EM} & \hd{Driver} & \hd{Meaning} & \hd{Rating} & \hd{EM}\\\hline
+RELY & Reliability & N & 1.00 & AEXP & Application exp. & L & 1.13\\\hline
+DATA & Database size & L & 0.94 & PCAP & Programmer cap. & N & 1.00\\\hline
+CPLX & Complexity & H & 1.15 & VEXP & Virtual m/c exp. & N & 1.00\\\hline
+TIME & Time constraint & N & 1.00 & LEXP & Language exp. & H & 0.95\\\hline
+STOR & Storage constraint & N & 1.00 & MODP & Modern practices & H & 0.91\\\hline
+VIRT & Platform volatility & L & 0.87 & TOOL & Software tools & H & 0.91\\\hline
+TURN & Turnaround time & L & 0.87 & SCED & Schedule & L & 1.08\\\hline
+ACAP & Analyst capability & N & 1.00 & \multicolumn{3}{r|}{\textbf{EAF = $\prod$ EM}} & \textbf{0.786}\\\hline
+\end{tabular}
+\end{table}
+\begin{align*}
+E_{int} &= 3.2 \times 1.5^{1.05} \times \text{EAF} = 3.2 \times 1.531 \times 0.786 = \mathbf{3.85\ PM}\\
+T_{dev} &= 2.5 \times 3.85^{0.38} = \mathbf{4.17\ months}
+\end{align*}
+
+\section{Estimate versus Capacity and Actual Size}
+My working window was 20 October -- 19 November 2026, i.e.\ 31 days at about 3 h per day:
+\[
+\text{Capacity} = 31 \times 3 = 93\ \text{h} \approx \frac{93}{152} = \mathbf{0.61\ PM}, \qquad
+\text{Calendar time} = 31\ \text{days} \approx 1.0\ \text{month}
+\]
+\begin{table}[H]\centering\small
+\caption{Estimated effort versus available capacity}\label{tab:capacity}
+\begin{tabular}{|l|c|c|}
+\hline\hrow
+\hd{Source} & \hd{Effort (PM)} & \hd{Time (months)}\\\hline
+Basic COCOMO & 3.67 & 4.10\\\hline
+Intermediate COCOMO & 3.85 & 4.17\\\hline
+My capacity (20 Oct -- 19 Nov) & 0.61 & 1.0\\\hline
+\end{tabular}
+\end{table}
+The available effort is about one sixth of the COCOMO estimate. It was enough because Flask and SQLite provide much
+functionality that is not in my LOC, the scope was kept minimal (no deployment, SSO or SMS), and \textbf{AI assistance
+reduced the time needed}: Claude drafted the Jinja2 templates, CSS, demo data and the first CI YAML, and checked the
+FP/COCOMO/PERT arithmetic, so most of my hours went into the core logic and the tests.
+
+\begin{table}[H]\centering\small
+\caption{Actual size (non-blank, non-comment lines) compared with the estimate}\label{tab:loc}
+\begin{tabular}{|l|r|r|}
+\hline\hrow
+\hd{Part} & \hd{LOC} & \hd{Share}\\\hline
+Python application code (\code{app/}) & 899 & 72\,\%\\\hline
+HTML templates (Jinja2) & 232 & 18\,\%\\\hline
+SQL schema & 69 & 6\,\%\\\hline
+CSS & 54 & 4\,\%\\\hline
+\textbf{Product total} & \textbf{1254} & 100\,\%\\\hline
+Automated tests (\code{tests/}) & 542 & --\\\hline
+CI workflow (YAML) & 54 & --\\\hline
+\end{tabular}
+\end{table}
+The product is 1.25~KLOC, 17\,\% below the 1.5~KLOC estimate (16.6 LOC/FP). Basic COCOMO with the real 1.25~KLOC gives
+3.04~PM, so COCOMO over-estimates small framework-based projects, while FP gave a size of the right order.
+
+%% =====================================================================
+\clearpage
+\chapter{Project Scheduling: PERT, CPM and Gantt Chart}\label{ch:sched}
+%% =====================================================================
+
+\section{Work Breakdown and Dependencies}
+\begin{table}[H]\centering\small
+\caption{Tasks, dependencies, my work and AI-assisted parts}\label{tab:tasks}
+\begin{tabularx}{\textwidth}{|c|L{2.7cm}|c|Y|Y|}
+\hline\hrow
+\hd{ID} & \hd{Task} & \hd{Pred.} & \hd{My work (main part)} & \hd{AI-assisted part (Claude)}\\\hline
+A & Database schema \& auth setup & -- & Tables, constraints, roles, claim query & Boilerplate repository methods, password-hash set-up\\\hline
+B & Static routine \& cancellation UI & A & Cancellation rules and observer subject & Calendar grid template, demo routine data\\\hline
+C & FCFS allocation engine (core) & B & Builder, dual queue, template method, tests & Discussion of optimistic lock and queue merge\\\hline
+D & Conflict validator logic & B & Clash rules, flow graph, basis-path tests & Extra edge-case ideas\\\hline
+E & CI/CD integration \& notifications & C, D & Observer, coverage gate, job design, branch rules & YAML draft, mock gateway interface\\\hline
+F & Final debugging, QA \& live demo & E & Debugging, test runs, demo & Review of the coverage summary\\\hline
+\end{tabularx}
+\end{table}
+
+\section{PERT Estimates}
+Following PERT/CPM~\cite{pressman}, three estimates (in days) were made for every task: optimistic $a$, most likely $m$ and pessimistic $b$.
+\[
+t_e = \frac{a + 4m + b}{6}, \qquad \sigma = \frac{b-a}{6}, \qquad \sigma^2 = \left(\frac{b-a}{6}\right)^2
+\]
+\begin{table}[H]\centering\small
+\caption{PERT table (durations in calendar days of part-time work, about 3 h per day)}\label{tab:pert}
+\begin{tabular}{|c|l|c|c|c|c|c|c|}
+\hline\hrow
+\hd{Task} & \hd{Description} & \hd{$a$} & \hd{$m$} & \hd{$b$} & \hd{$t_e$} & \hd{$\sigma$} & \hd{$\sigma^2$}\\\hline
+A* & DB schema \& auth & 3 & 5 & 7 & 5.00 & 0.667 & 0.444\\\hline
+B* & Routine \& cancellation UI & 4 & 6 & 8 & 6.00 & 0.667 & 0.444\\\hline
+C* & FCFS allocation engine & 5 & 7 & 12 & 7.50 & 1.167 & 1.361\\\hline
+D  & Conflict validator & 2 & 3 & 4 & 3.00 & 0.333 & 0.111\\\hline
+E* & CI/CD \& notifications & 3 & 4 & 5 & 4.00 & 0.333 & 0.111\\\hline
+F* & Debugging, QA \& demo & 2 & 3 & 7 & 3.50 & 0.833 & 0.694\\\hline
+\end{tabular}\\[3pt]
+{\footnotesize * = task on the critical path.}
+\end{table}
+
+\section{Activity-on-Node (AON) Network and Critical Path}\label{sec:aon}
+Forward pass: $ES = \max(EF_{pred})$, $EF = ES + t_e$. Backward pass: $LF = \min(LS_{succ})$, $LS = LF - t_e$.
+Slack $= LS - ES$.
+
+\newcommand{\aonnode}[9]{% id, position, ES, te, EF, label, LS, slack, LF   (colours from \aoncol/\aonfill)
+  \begin{scope}[shift={#2}]
+    \draw[thick, draw=\aoncol, fill=\aonfill, rounded corners=2pt] (-1.1,-0.75) rectangle (1.1,0.75);
+    \draw[draw=\aoncol] (-1.1,0.35) -- (1.1,0.35) (-1.1,-0.35) -- (1.1,-0.35)
+          (-0.37,0.35) -- (-0.37,0.75) (0.37,0.35) -- (0.37,0.75)
+          (-0.37,-0.35) -- (-0.37,-0.75) (0.37,-0.35) -- (0.37,-0.75);
+    \node[font=\scriptsize] at (-0.73,0.55) {#3}; \node[font=\scriptsize] at (0,0.55) {#4}; \node[font=\scriptsize] at (0.73,0.55) {#5};
+    \node[font=\scriptsize\bfseries, align=center] at (0,0) {#6};
+    \node[font=\scriptsize] at (-0.73,-0.55) {#7}; \node[font=\scriptsize] at (0,-0.55) {#8}; \node[font=\scriptsize] at (0.73,-0.55) {#9};
+    \coordinate (#1w) at (-1.1,0); \coordinate (#1e) at (1.1,0);
+  \end{scope}}
+\begin{figure}[H]\centering
+\begin{tikzpicture}[crit/.style={-{Stealth[length=2.6mm]}, very thick, draw=cRed}]
+  \node[circle, draw=cGray, fill=cGrayL, thick, font=\scriptsize\bfseries, minimum size=0.9cm] (start) at (0,0) {Start};
+  \def\aoncol{cRed}\def\aonfill{cRedL}
+  \aonnode{A}{(2.0,0)}{0}{5}{5}{A: DB \& auth}{0}{0}{5}
+  \aonnode{B}{(4.6,0)}{5}{6}{11}{B: Routine UI}{5}{0}{11}
+  \aonnode{C}{(7.2,1.2)}{11}{7.5}{18.5}{C: FCFS engine}{11}{0}{18.5}
+  \def\aoncol{cBlue}\def\aonfill{cBlueL}
+  \aonnode{D}{(7.2,-1.2)}{11}{3}{14}{D: Validator}{15.5}{4.5}{18.5}
+  \def\aoncol{cRed}\def\aonfill{cRedL}
+  \aonnode{E}{(9.8,0)}{18.5}{4}{22.5}{E: CI \& notify}{18.5}{0}{22.5}
+  \aonnode{F}{(12.4,0)}{22.5}{3.5}{26}{F: QA \& demo}{22.5}{0}{26}
+  \node[circle, draw=cGray, fill=cGrayL, thick, font=\scriptsize\bfseries, minimum size=0.9cm] (end) at (14.4,0) {End};
+  \draw[crit] (start) -- (Aw); \draw[crit] (Ae) -- (Bw); \draw[crit] (Be) -- (Cw); \draw[arr] (Be) -- (Dw);
+  \draw[crit] (Ce) -- (Ew); \draw[arr] (De) -- (Ew); \draw[crit] (Ee) -- (Fw); \draw[crit] (Fe) -- (end);
+  % legend box
+  \begin{scope}[shift={(2.0,-2.6)}]
+    \draw[thick, draw=cGray, fill=white] (-1.1,-0.75) rectangle (1.1,0.75);
+    \draw[draw=cGray] (-1.1,0.35) -- (1.1,0.35) (-1.1,-0.35) -- (1.1,-0.35) (-0.37,0.35) -- (-0.37,0.75) (0.37,0.35) -- (0.37,0.75) (-0.37,-0.35) -- (-0.37,-0.75) (0.37,-0.35) -- (0.37,-0.75);
+    \node[font=\scriptsize] at (-0.73,0.55) {ES}; \node[font=\scriptsize] at (0,0.55) {$t_e$}; \node[font=\scriptsize] at (0.73,0.55) {EF};
+    \node[font=\scriptsize\bfseries] at (0,0) {Task};
+    \node[font=\scriptsize] at (-0.73,-0.55) {LS}; \node[font=\scriptsize] at (0,-0.55) {Slack}; \node[font=\scriptsize] at (0.73,-0.55) {LF};
+    \node[font=\scriptsize, anchor=west, align=left] at (1.4,0) {Legend \\ \textcolor{cRed}{\rule{6mm}{1.5pt}} critical path\\ \textcolor{cGray}{\rule{6mm}{1pt}} non-critical};
+  \end{scope}
+\end{tikzpicture}
+\caption{AON network with forward/backward pass values (days); critical path in red}\label{fig:aon}
+\end{figure}
+
+\begin{table}[H]\centering\small
+\caption{Forward and backward pass results}\label{tab:cpm}
+\begin{tabular}{|c|c|c|c|c|c|c|c|}
+\hline\hrow
+\hd{Task} & \hd{$t_e$} & \hd{ES} & \hd{EF} & \hd{LS} & \hd{LF} & \hd{Slack} & \hd{Critical?}\\\hline
+A & 5.00 & 0.00 & 5.00 & 0.00 & 5.00 & 0.00 & Yes\\\hline
+B & 6.00 & 5.00 & 11.00 & 5.00 & 11.00 & 0.00 & Yes\\\hline
+C & 7.50 & 11.00 & 18.50 & 11.00 & 18.50 & 0.00 & Yes\\\hline
+D & 3.00 & 11.00 & 14.00 & 15.50 & 18.50 & 4.50 & No\\\hline
+E & 4.00 & 18.50 & 22.50 & 18.50 & 22.50 & 0.00 & Yes\\\hline
+F & 3.50 & 22.50 & 26.00 & 22.50 & 26.00 & 0.00 & Yes\\\hline
+\end{tabular}
+\end{table}
+
+\paragraph{Critical path.} \textbf{A $\rightarrow$ B $\rightarrow$ C $\rightarrow$ E $\rightarrow$ F}, with length
+$T = 5 + 6 + 7.5 + 4 + 3.5 = 26$ days. Task D (conflict validator) has 4.5 days of slack. CPM assumes that parallel
+tasks have separate workers, so this is only the lower bound.
+
+\section{Resource Levelling and Expected Deadline}
+I am the only developer, so C and D cannot run together. I levelled the schedule into the order
+A $\rightarrow$ B $\rightarrow$ C $\rightarrow$ D $\rightarrow$ E $\rightarrow$ F, which does C before D because C
+carries the highest risk (largest $\sigma$).
+\begin{align*}
+T_E &= \sum_{\text{all tasks}} t_e = 5 + 6 + 7.5 + 3 + 4 + 3.5 = \mathbf{29\ days}\\
+\sigma_T^2 &= \sum \sigma^2 = 0.444 + 0.444 + 1.361 + 0.111 + 0.111 + 0.694 = 3.17, \qquad \sigma_T = \sqrt{3.17} = 1.78\ \text{days}
+\end{align*}
+The period from 20 October to 19 November 2026 gives $D = 31$ calendar days:
+\[
+Z = \frac{D - T_E}{\sigma_T} = \frac{31 - 29}{1.78} = 1.12 \quad\Rightarrow\quad P(T \le D) = \Phi(1.12) \approx \mathbf{87\,\%}
+\]
+\begin{table}[H]\centering\small
+\caption{Probability of completion for different deadlines}\label{tab:prob}
+\begin{tabular}{|c|c|c|c|}
+\hline\hrow
+\hd{Deadline $D$ (days)} & \hd{Calendar date} & \hd{$Z$} & \hd{$P(T \le D)$}\\\hline
+29 & 17 Nov 2026 & $0.00$ & 50.0\,\%\\\hline
+31 & 19 Nov 2026 & $1.12$ & 86.9\,\%\\\hline
+33 & 21 Nov 2026 & $2.25$ & 98.8\,\%\\\hline
+\end{tabular}
+\end{table}
+The \textbf{expected work is 29 days (17 November), and the schedule keeps 2 buffer days up to 19 November 2026}. A
+95\,\% confidence figure is $T_E + 1.645\,\sigma_T = 31.9$ days, slightly beyond the window, so I kept optional polish
+out of scope.
+
+\section{Gantt Chart}
+The project runs for \textbf{31 days} (20 October -- 19 November 2026): 29 days of work, rounded to whole days for each
+task, and a 2-day buffer. Each increment ends with a milestone.
+\begin{table}[H]\centering\small
+\caption{Day-wise schedule of the increments}\label{tab:days}
+\begin{tabular}{|l|l|c|c|}
+\hline\hrow
+\hd{Increment} & \hd{Tasks} & \hd{Dates} & \hd{Days}\\\hline
+1 -- Data, routine, cancellation & A, B & 20 Oct -- 30 Oct & 11\\\hline
+2 -- FCFS engine, validator & C, D & 31 Oct -- 10 Nov & 11\\\hline
+3 -- Notifications and CI & E & 11 Nov -- 14 Nov & 4\\\hline
+Final testing and release & F, buffer & 15 Nov -- 19 Nov & 5\\\hline
+\textbf{Total} & & 20 Oct -- 19 Nov & \textbf{31}\\\hline
+\end{tabular}
+\end{table}
+\begin{figure}[H]\centering
+\begin{ganttchart}[
+    time slot format=isodate, x unit=0.36cm, y unit chart=0.55cm,
+    hgrid={*1{cGrayL, thin}}, vgrid={*1{cGrayL, thin}},
+    title/.append style={fill=cBlue, draw=cBlue},
+    title label font=\scriptsize\color{white}\bfseries,
+    bar label font=\scriptsize, group label font=\scriptsize\bfseries,
+    milestone label font=\scriptsize\itshape,
+    bar height=0.55, group height=0.3, group peaks height=0.15, group/.append style={fill=cGray, draw=cGray},
+    milestone/.append style={fill=cAmber, draw=cAmber},
+    link/.style={-{Stealth[length=1.6mm]}, thick, draw=cRed}]
+  {2026-10-20}{2026-11-19}
+  \gantttitle{October 2026}{12} \gantttitle{November 2026}{19}\\
+  \gantttitle{20--26}{7} \gantttitle{27--2}{7} \gantttitle{3--9}{7} \gantttitle{10--16}{7} \gantttitle{17--19}{3}\\
+  \ganttgroup{Increment 1}{2026-10-20}{2026-10-30}\\
+  \ganttbar[bar/.append style={fill=cTeal, draw=cTeal}, name=A]{A: DB \& auth (5 d)}{2026-10-20}{2026-10-24}\\
+  \ganttbar[bar/.append style={fill=cTeal, draw=cTeal}, name=B]{B: Routine \& cancel UI (6 d)}{2026-10-25}{2026-10-30}\\
+  \ganttmilestone{Increment 1 delivered}{2026-10-30}\\
+  \ganttgroup{Increment 2}{2026-10-31}{2026-11-10}\\
+  \ganttbar[bar/.append style={fill=cBlue, draw=cBlue}, name=C]{C: FCFS engine (8 d)}{2026-10-31}{2026-11-07}\\
+  \ganttbar[bar/.append style={fill=cPurple, draw=cPurple}, name=D]{D: Conflict validator (3 d)}{2026-11-08}{2026-11-10}\\
+  \ganttmilestone{Increment 2 delivered}{2026-11-10}\\
+  \ganttgroup{Increment 3}{2026-11-11}{2026-11-14}\\
+  \ganttbar[bar/.append style={fill=cOrange, draw=cOrange}, name=E]{E: CI/CD \& notify (4 d)}{2026-11-11}{2026-11-14}\\
+  \ganttmilestone{Increment 3 delivered}{2026-11-14}\\
+  \ganttgroup{Final release}{2026-11-15}{2026-11-19}\\
+  \ganttbar[bar/.append style={fill=cRed, draw=cRed}, name=F]{F: QA \& demo (3 d)}{2026-11-15}{2026-11-17}\\
+  \ganttbar[bar/.append style={fill=cGrayL, draw=cGray}, name=G]{Buffer (2 d)}{2026-11-18}{2026-11-19}\\
+  \ganttmilestone{Release v1.0.0}{2026-11-19}
+  \ganttlink{A}{B} \ganttlink{B}{C} \ganttlink{C}{D} \ganttlink{D}{E} \ganttlink{E}{F} \ganttlink{F}{G}
+\end{ganttchart}
+\caption{Gantt chart from 20 October to 19 November 2026 (red links = execution order)}\label{fig:gantt}
+\end{figure}
+
+%% =====================================================================
+\clearpage
+\chapter{System Design and Design Patterns}\label{ch:design}
+%% =====================================================================
+
+\section{Layered Architecture}
+Three layers: routes never contain SQL and services never know about HTTP, so each layer is tested on its own. A
+composition root (\code{app/services/\_\_init\_\_.py}) injects all dependencies, so tests can pass mocks.
+
+\begin{figure}[H]\centering
+\begin{tikzpicture}[scale=0.92, transform shape, layer/.style={draw=#1, fill=#1L, thick, rounded corners=4pt, minimum width=13.6cm, minimum height=1.55cm},
+  comp/.style={draw=#1, fill=white, thick, rounded corners=2pt, font=\scriptsize, align=center, minimum height=0.75cm, inner sep=3pt}]
+  \node[layer=cBlue] (ui) at (0,4.6) {}; \node[anchor=north west, font=\small\bfseries] at (ui.north west) {Presentation (Flask blueprints + Jinja2)};
+  \foreach \x/\t in {-5.2/auth.py\\login\,/\,roles, -2.6/dashboard.py\\grid\,/\,routine, 0/cancel.py\\free slot, 2.6/requests.py\\form\,/\,queues, 5.2/notifications.py\\inbox}
+     \node[comp=cBlue, minimum width=2.3cm] at (\x,4.45) {\t};
+  \node[layer=cTeal, minimum height=2.3cm] (svc) at (0,2.35) {}; \node[anchor=north west, font=\small\bfseries] at (svc.north west) {Service layer (business logic, design patterns)};
+  \node[comp=cTeal, minimum width=2.5cm] at (-5.1,2.45) {BookingRequest-\\Builder \stereo{Builder}};
+  \node[comp=cTeal, minimum width=2.9cm] at (-2.05,2.45) {AllocationEngine\\+ FCFSQueues\\\stereo{Template Method}};
+  \node[comp=cTeal, minimum width=2.6cm] at (1.0,2.45) {CancellationService\\\stereo{Observer subject}};
+  \node[comp=cTeal, minimum width=2.2cm] at (3.65,2.45) {Conflict-\\Validator};
+  \node[comp=cTeal, minimum width=2.0cm] at (5.9,2.45) {Notification-\\Service};
+  \node[layer=cPurple] (data) at (0,0.25) {}; \node[anchor=north west, font=\small\bfseries] at (data.north west) {Data access};
+  \node[comp=cPurple, minimum width=5cm] at (-1.5,0.1) {Repository (all SQL, parameter binding)};
+  \node[comp=cPurple, minimum width=3.2cm] at (3.6,0.1) {models.py (dataclasses)};
+  \node[cylinder, shape border rotate=90, aspect=0.25, draw=cOrange, fill=cOrangeL, thick, minimum width=2.6cm, minimum height=1.3cm, font=\scriptsize, align=center] (db) at (-1.5,-1.95) {SQLite\\syncslot.db};
+  \node[comp=cAmber, fill=cAmberL, minimum width=3.2cm, minimum height=1cm] (mail) at (5.0,-1.95) {External e-mail service\\(EmailGateway)};
+  \draw[arr] (0,3.65) -- (0,3.5); \draw[arr] (-1.5,1.2) -- (-1.5,1.03); \draw[arr] (-1.5,-0.55) -- (db.north);
+  \draw[arr] (5.9,1.95) |- ++(1.4,0) |- (mail.east);
+  \draw[arr] (-6.75,4.0) -- node[left, font=\tiny, align=right]{HTTP\\request} (-6.75,3.55);
+\end{tikzpicture}
+\caption{Layered architecture of RUET SyncSlot}\label{fig:arch}
+\end{figure}
+
+\section{Database Design}
+\begin{figure}[H]\centering
+\resizebox{\textwidth}{!}{%
+\begin{tikzpicture}[tbl/.style={draw=#1, rectangle split, rectangle split parts=2, rectangle split part fill={#1, white},
+   font=\scriptsize\ttfamily, align=left, thick, inner sep=3pt, text width=3.8cm, anchor=north},
+   rel/.style={thick, draw=cGray}, lb/.style={font=\scriptsize, inner sep=1.5pt}]
+  \node[tbl=cBlue] (rooms) at (2.7,0) {\textcolor{white}{\textbf{rooms}}\nodepart{second}\underline{id} PK\\name UNIQUE\\kind (classroom|lab)};
+  \node[tbl=cTeal] (routine) at (8.1,0) {\textcolor{white}{\textbf{routine}}\nodepart{second}\underline{id} PK\\day, period\\room\_id FK\\section, course\\teacher\_id FK\\UNIQUE(day,period,room\_id)\\UNIQUE(day,period,section)};
+  \node[tbl=cOrange] (slots) at (13.5,0) {\textcolor{white}{\textbf{freed\_slots}}\nodepart{second}\underline{id} PK\\routine\_id FK\\date, period\\room\_id FK\\freed\_by FK, freed\_at\\status (available|allocated)\\UNIQUE(routine\_id,date)};
+  \node[tbl=cAmber] (notif) at (0,-4.4) {\textcolor{black}{\textbf{notifications}}\nodepart{second}\underline{id} PK\\user\_id FK\\message, created\_at\\is\_read};
+  \node[tbl=cBlue] (users) at (5.4,-4.4) {\textcolor{white}{\textbf{users}}\nodepart{second}\underline{id} PK\\username UNIQUE\\password\_hash\\full\_name, email\\role (admin|teacher|cr)\\section};
+  \node[tbl=cPurple] (req) at (10.8,-4.4) {\textcolor{white}{\textbf{booking\_requests}}\nodepart{second}\underline{id} PK\\requester\_id FK\\section, course\\kind (any|specific)\\room\_id FK (nullable)\\status, created\_at\\fulfilled\_at};
+  \node[tbl=cRed] (book) at (16.2,-4.4) {\textcolor{white}{\textbf{bookings}}\nodepart{second}\underline{id} PK\\request\_id FK UNIQUE\\slot\_id FK UNIQUE\\created\_at};
+  \draw[rel] (rooms.east) -- node[lb, above]{1 \hfill *} node[lb, below]{has} (rooms.east -| routine.west);
+  \draw[rel] (routine.east) -- node[lb, above]{1 \quad *} node[lb, below]{freed as} (routine.east -| slots.west);
+  \draw[rel] ([xshift=-6mm]users.north east) -- node[lb, left, pos=0.5]{1 teaches *} ([xshift=-6mm]users.north east |- routine.south);
+  \draw[rel] (notif.east) -- node[lb, above]{* \quad 1} node[lb, below]{for} (notif.east -| users.west);
+  \draw[rel] (users.east) -- node[lb, above]{1 \quad *} node[lb, below]{makes} (users.east -| req.west);
+  \draw[rel] (book.west -| req.east) -- node[lb, above]{1 \quad 0..1} node[lb, below]{gets} (book.west);
+  \draw[rel] ([xshift=-6mm]slots.south east) -- node[lb, right]{1 : 0..1} ([xshift=-6mm]slots.south east |- book.north);
+\end{tikzpicture}}
+\caption{Entity--relationship diagram of the SQLite database (the \code{UNIQUE} keys prevent double use of a room,
+a section or a slot)}\label{fig:er}
+\end{figure}
+
+\clearpage
+\section{Design Patterns Overview}
+The patterns are taken from the catalogue of Gamma et al.~\cite{gof}.
+\begin{table}[H]\centering\small
+\caption{Design patterns used (three patterns, two categories)}\label{tab:patterns}
+\begin{tabularx}{\textwidth}{|L{2.4cm}|L{2cm}|L{4.1cm}|Y|}\hline
+\hrow\hd{Pattern} & \hd{Category} & \hd{Classes} & \hd{Problem solved}\\\hline
+Builder & Creational & \code{BookingRequestBuilder} $\rightarrow$ \code{BookingRequest} & Build two very different request kinds safely\\\hline
+Template Method & Behavioral & \code{AllocationProcess}, \code{AnyRoomAllocation}, \code{SpecificRoomAllocation} & Enforce one fixed booking lifecycle for every request kind\\\hline
+Observer & Behavioral & \code{SlotSubject}, \code{Cancellation\-Service}, \code{SlotObserver}, \code{AllocationEngine}, \code{ClassCancelledNotifier} & React to a freed slot without coupling the cancellation code to its consumers\\\hline
+\end{tabularx}
+\end{table}
+
+%% ---------------------------------------------------------------------
+\section{Builder Pattern (Creational)}
+\paragraph{Problem.} A \code{BookingRequest} has a requester, a section, a course, a kind and an optional room. An
+``Any Room'' request must \emph{not} have a room and a ``Specific Room'' request \emph{must} have one. Building the object
+directly in the route led to many \code{if} checks, and a call such as \code{BookingRequest(5, "A", None, "specific", None)}
+was easy to get wrong.
+
+\paragraph{\textcolor{cRed}{Without the pattern.}} The request is validated and built inside the route (counter-example,
+not in the repository):
+\begin{lstlisting}[style=bad, caption={\textcolor{cRed}{Without Builder -- validation and construction mixed into \code{routes/requests.py}}}, label=lst:nobuilder]
+@bp.route("/", methods=["POST"])
+def index():
+    kind = request.form.get("kind")
+    room_id = request.form.get("room_id", type=int)
+    section = (request.form.get("section") or "").strip()
+    course = request.form.get("course") or "Makeup class"
+    if not section:                                   # business rules inside
+        flash("Section is required."); return redirect(url_for(".index"))
+    if kind not in ("any", "specific"):               # the HTTP handler
+        flash("Choose a request type."); return redirect(url_for(".index"))
+    if kind == "specific" and room_id is None:
+        flash("A specific request needs a room."); return redirect(url_for(".index"))
+    if kind == "any":
+        room_id = None
+    req = BookingRequest(g.user.id, section, course, kind, room_id)   # 5 positional args
+    engine.submit(req)
+    # the same checks must be copied into tests and any future API route
+\end{lstlisting}
+\paragraph{SOLID violations.}
+\begin{itemize}
+  \item \textbf{SRP:} one function reads the HTTP form, enforces the booking rules and constructs the object, so it
+        has three reasons to change.
+  \item \textbf{OCP:} a new field (e.g.\ a preferred day) forces edits to the constructor, to every call site and to
+        every copy of the checks; the code is not closed for modification.
+  \item \textbf{DIP:} the high-level request flow depends on a low-level detail, the positional argument order of
+        \code{BookingRequest}, so a swapped argument compiles but creates an invalid request.
+\end{itemize}
+
+\paragraph{Solution.} \code{BookingRequestBuilder} offers one readable method per part and validates the combination
+once in \code{build()}. Each method returns \code{self}, so calls can be chained.
+
+\begin{lstlisting}[style=py, caption={Builder -- \code{app/services/builder.py} (shortened)}, label=lst:builder]
+class BookingRequestBuilder:
+    def __init__(self):
+        self._requester_id = None
+        self._section = None
+        self._course = "Makeup class"
+        self._kind = None
+        self._room_id = None
+
+    def requested_by(self, user_id):
+        self._requester_id = user_id
+        return self
+
+    def for_section(self, section):
+        self._section = (section or "").strip()
+        return self
+
+    def any_room(self):
+        self._kind, self._room_id = "any", None
+        return self
+
+    def specific_room(self, room_id):
+        self._kind, self._room_id = "specific", room_id
+        return self
+
+    def build(self):
+        if self._requester_id is None:
+            raise BuilderError("A request must have a requester.")
+        if not self._section:
+            raise BuilderError("A request must name the section.")
+        if self._kind is None:
+            raise BuilderError("Choose 'any room' or a specific room.")
+        if self._kind == "specific" and self._room_id is None:
+            raise BuilderError("A specific-room request needs a room.")
+        return BookingRequest(self._requester_id, self._section,
+                              self._course, self._kind, self._room_id)
+
+# usage in routes/requests.py
+req = (BookingRequestBuilder().requested_by(g.user.id)
+       .for_section("CSE-22-B").for_course("CSE 3203").specific_room(5).build())
+\end{lstlisting}
+
+\begin{figure}[H]\centering
+\begin{tikzpicture}
+  \node[umlclass=cBlue] (b) at (0,0) {\umltitle{BookingRequestBuilder}
+    \nodepart{second}- \_requester\_id: int\\- \_section: str\\- \_course: str\\- \_kind: str\\- \_room\_id: int
+    \nodepart{third}+ requested\_by(user\_id): Builder\\+ for\_section(section): Builder\\+ for\_course(course): Builder\\+ any\_room(): Builder\\+ specific\_room(room\_id): Builder\\+ build(): BookingRequest};
+  \node[umlclass=cTeal] (r) at (6.0,0.6) {\stereo{dataclass}\\\umltitle{BookingRequest}
+    \nodepart{second}+ requester\_id: int\\+ section: str\\+ course: str\\+ kind: "any" | "specific"\\+ room\_id: int | None\\+ status: str
+    \nodepart{third}};
+  \node[umlclass=cRed] (e) at (6.0,-2.4) {\umltitle{BuilderError}\nodepart{second}(ValueError subclass)\nodepart{third}};
+  \node[umlclass=cGray] (c) at (-4.6,0) {\stereo{client}\\\umltitle{requests.index()}\nodepart{second}\nodepart{third}+ POST /requests/};
+  \draw[depend] (b) -- node[above, font=\tiny]{\stereo{creates}} (r);
+  \draw[depend] (b.south east) -- node[below, font=\tiny, sloped]{\stereo{raises}} (e);
+  \draw[assoc] (c) -- node[above, font=\tiny]{uses} (b);
+\end{tikzpicture}
+\caption{UML class diagram of the Builder pattern}\label{fig:uml-builder}
+\end{figure}
+
+\paragraph{Rejected alternative: telescoping constructor.} One constructor with many optional parameters, or several
+overloaded factory functions:
+\begin{lstlisting}[style=py, numbers=none]
+BookingRequest(requester, section, course=None, kind="any", room=None, ...)
+BookingRequest(5, "CSE-22-B", None, "specific", None)   # compiles, but is invalid
+\end{lstlisting}
+It was rejected because the meaning of positional arguments is unclear, invalid combinations can only be caught by
+long checks in every caller, and every new field (e.g.\ a preferred day) changes all existing calls. The builder keeps
+the validation in one place, and a new field only needs one new method.
+
+%% ---------------------------------------------------------------------
+\section{Template Method Pattern (Behavioral)}
+\paragraph{Problem.} Every booking -- whatever its kind -- must go through the same strict lifecycle:
+\textbf{Authenticate $\rightarrow$ ValidateClash $\rightarrow$ ExecuteAllocation $\rightarrow$ Notify}. Only one detail
+differs: an any-room request accepts every room, a specific-room request only its own room. If each request type
+implemented the whole sequence, a developer could forget the clash check or notify before the slot was really claimed.
+
+\paragraph{\textcolor{cRed}{Without the pattern.}} Each request kind implements the whole lifecycle itself
+(counter-example, not in the repository):
+\begin{lstlisting}[style=bad, caption={\textcolor{cRed}{Without Template Method -- every allocator repeats the lifecycle}}, label=lst:notemplate]
+class AnyRoomAllocator:
+    def allocate(self, request, slot):
+        user = self.repo.get_user(request.requester_id)
+        if user is None or user.role not in ("teacher", "cr"):
+            return None
+        if not self.validator.is_free(request.section, slot.date, slot.period):
+            return None
+        if not self.repo.claim_slot(slot.id):
+            return None
+        booking = self.repo.create_booking(request.id, slot.id)
+        self.repo.mark_fulfilled(request.id)
+        self.notifier.send(request.requester_id, "Request fulfilled ...")
+        return booking
+
+class SpecificRoomAllocator:
+    def allocate(self, request, slot):
+        user = self.repo.get_user(request.requester_id)          # copied again
+        if user is None or user.role not in ("teacher", "cr"):
+            return None
+        if slot.room_id != request.room_id:
+            return None
+        # clash check forgotten -> section may get two classes at once
+        self.notifier.send(request.requester_id, "Request fulfilled ...")   # too early
+        if not self.repo.claim_slot(slot.id):
+            return None
+        booking = self.repo.create_booking(request.id, slot.id)
+        self.repo.mark_fulfilled(request.id)
+        return booking
+
+# inside AllocationEngine
+if request.kind == "any":
+    booking = AnyRoomAllocator(repo, validator, notifier).allocate(request, slot)
+elif request.kind == "specific":
+    booking = SpecificRoomAllocator(repo, validator, notifier).allocate(request, slot)
+\end{lstlisting}
+\paragraph{SOLID violations.}
+\begin{itemize}
+  \item \textbf{SRP:} each allocator owns authentication, the clash check, locking and notification, although only
+        the room rule differs between them.
+  \item \textbf{OCP:} a new kind (e.g.\ ``any lab'') needs another full copy of the lifecycle and another
+        \code{elif} in the engine, so existing code must be modified.
+  \item \textbf{LSP:} the two allocators look interchangeable but are not: the specific one skips the clash check and
+        notifies before the slot is claimed, so substituting one for the other changes correctness.
+  \item \textbf{DIP:} the engine creates and depends on concrete allocator classes through \code{if}/\code{elif}
+        instead of depending on one abstraction.
+\end{itemize}
+
+\paragraph{Solution.} The abstract class \code{AllocationProcess} implements the template method \code{run()} that fixes
+the order of the steps. Subclasses only override the hook \code{room\_matches()}.
+
+\begin{lstlisting}[style=py, caption={Template Method -- \code{app/services/allocation.py} (shortened)}, label=lst:template]
+class AllocationProcess(ABC):
+    ALLOWED_ROLES = ("teacher", "cr")
+
+    def __init__(self, repo, validator, notifier):
+        self.repo, self.validator, self.notifier = repo, validator, notifier
+
+    def run(self, request, slot):
+        """The template method. Subclasses must not override it."""
+        if not self.authenticate(request):
+            return None
+        if not self.validate_clash(request, slot):
+            return None
+        booking = self.execute_allocation(request, slot)
+        if booking is not None:
+            self.notify(request, slot)
+        return booking
+
+    def authenticate(self, request):
+        user = self.repo.get_user(request.requester_id)
+        return user is not None and user.role in self.ALLOWED_ROLES
+
+    def validate_clash(self, request, slot):
+        return self.room_matches(request, slot) and self.validator.is_free(
+            request.section, slot.date, slot.period)
+
+    @abstractmethod
+    def room_matches(self, request, slot):
+        """Hook: does this kind of request accept the slot's room?"""
+
+    def execute_allocation(self, request, slot):
+        if not self.repo.claim_slot(slot.id):      # optimistic lock
+            return None
+        booking = self.repo.create_booking(request.id, slot.id)
+        self.repo.mark_fulfilled(request.id)
+        return booking
+
+    def notify(self, request, slot):
+        room = self.repo.room_name(slot.room_id)
+        message = f"Request #{request.id} fulfilled: {room} on {slot.date} ..."
+        self.notifier.send(request.requester_id, message)
+
+class AnyRoomAllocation(AllocationProcess):
+    def room_matches(self, request, slot):
+        return True
+
+class SpecificRoomAllocation(AllocationProcess):
+    def room_matches(self, request, slot):
+        return slot.room_id == request.room_id
+\end{lstlisting}
+
+\begin{figure}[H]\centering
+\begin{tikzpicture}
+  \node[umlclass=cBlue] (p) at (0,0) {\stereo{abstract}\\\umltitle{\textit{AllocationProcess}}
+    \nodepart{second}\# repo: Repository\\\# validator: ConflictValidator\\\# notifier: NotificationService
+    \nodepart{third}+ run(request, slot): Booking \textbf{\stereo{template}}\\+ authenticate(request): bool\\+ validate\_clash(request, slot): bool\\+ \textit{room\_matches(request, slot): bool}\\+ execute\_allocation(request, slot)\\+ notify(request, slot)};
+  \node[umlclass=cTeal] (a) at (-3,-4.4) {\umltitle{AnyRoomAllocation}\nodepart{second}\nodepart{third}+ room\_matches(): True};
+  \node[umlclass=cTeal] (s) at (3,-4.4) {\umltitle{SpecificRoomAllocation}\nodepart{second}\nodepart{third}+ room\_matches(): room equal};
+  \node[umlclass=cOrange] (eng) at (-6.2,0.4) {\umltitle{AllocationEngine}\nodepart{second}- processes: dict\nodepart{third}+ submit(request)\\+ on\_slot\_freed(slot)};
+  \draw[inherit] (a.north) -- ++(0,0.5) -| (p.south);
+  \draw[inherit] (s.north) -- ++(0,0.5) -| (p.south);
+  \draw[assoc] (eng.east) -- node[above, font=\tiny]{uses 2} ([yshift=4mm]p.west);
+  \node[draw=cAmber, fill=cAmberL, font=\tiny, align=left, text width=4.4cm, inner sep=4pt] (note) at (6.4,0.6)
+   {run():\\1. authenticate()\\2. validate\_clash() $\rightarrow$ room\_matches()\\3. execute\_allocation()\\4. notify()};
+  \draw[dashed, draw=cAmber] (note.west) -- ([yshift=-3mm]p.east);
+\end{tikzpicture}
+\caption{UML class diagram of the Template Method pattern}\label{fig:uml-template}
+\end{figure}
+
+\paragraph{Rejected alternative: Strategy pattern.} With Strategy, the engine would receive a complete, interchangeable
+allocation algorithm object. That gives the most freedom, but the freedom is exactly what is \emph{not} wanted here: each
+strategy would have to repeat authentication, the clash check and notification, and nothing would stop one strategy from
+skipping a step. The overall validation sequence must stay globally enforced, so the variation point was reduced to one
+hook (\code{room\_matches}) and the sequence was frozen in \code{run()}.
+
+%% ---------------------------------------------------------------------
+\section{Observer Pattern (Behavioral)}
+\paragraph{Problem.} When a teacher frees a slot, several parts of the system must react: the allocation engine must
+try to fill the slot, and the CRs of the affected section must be told. If \code{CancellationService} called these parts
+directly, it would depend on the engine and on the notification module, and every new reaction (e.g.\ an audit log or a
+future SMS module) would require changing the cancellation code.
+
+\paragraph{\textcolor{cRed}{Without the pattern.}} The cancellation service calls every consumer itself
+(counter-example, not in the repository):
+\begin{lstlisting}[style=bad, caption={\textcolor{cRed}{Without Observer -- \code{CancellationService} hard-wired to its consumers}}, label=lst:noobserver]
+class CancellationService:
+    def __init__(self, repo, clock, engine, notifier):
+        self.repo, self.clock = repo, clock
+        self.engine, self.notifier = engine, notifier   # concrete classes
+
+    def cancel_class(self, user, routine_id, iso_date):
+        ...                                     # role, owner and date checks
+        slot = self.repo.add_freed_slot(routine_id, iso_date, entry.period,
+                                        entry.room_id, user.id)
+        self.engine.on_slot_freed(slot)         # reaction 1, hard-coded
+        for cr in self.repo.users_of_section(entry.section, role="cr"):
+            msg = f"{entry.course} on {iso_date} has been cancelled."
+            self.notifier.send(cr.id, msg)      # reaction 2, hard-coded
+        # an audit log or SMS alert means editing this method again
+        return slot
+\end{lstlisting}
+\paragraph{SOLID violations.}
+\begin{itemize}
+  \item \textbf{SRP:} cancelling a class, starting the allocation and informing the CRs are three responsibilities in
+        one method.
+  \item \textbf{OCP:} every new reaction (audit log, SMS, dashboard push) requires modifying \code{cancel\_class()}.
+  \item \textbf{DIP:} the high-level cancellation policy depends on the concrete \code{AllocationEngine} and
+        \code{NotificationService} instead of the \code{SlotObserver} abstraction, so it cannot be built or tested
+        without them.
+\end{itemize}
+
+\paragraph{Solution.} \code{CancellationService} extends \code{SlotSubject}. Every interested object
+implements the \code{SlotObserver} interface and is attached once in the composition root. After a slot is stored, the
+subject calls \code{on\_slot\_freed(slot)} on each attached observer.
+
+\begin{lstlisting}[style=py, caption={Observer -- \code{app/services/cancellation.py}, \code{notification.py} and wiring}, label=lst:observer]
+class SlotObserver(ABC):
+    @abstractmethod
+    def on_slot_freed(self, slot): ...
+
+class SlotSubject:
+    def __init__(self):
+        self._observers = []
+    def attach(self, observer):
+        if observer not in self._observers:
+            self._observers.append(observer)
+    def detach(self, observer):
+        self._observers.remove(observer)
+    def notify_observers(self, slot):
+        for observer in self._observers:
+            observer.on_slot_freed(slot)
+
+class CancellationService(SlotSubject):
+    def cancel_class(self, user, routine_id, iso_date):
+        ...                                   # role, owner, date and duplicate checks
+        slot = self.repo.add_freed_slot(routine_id, iso_date, entry.period,
+                                        entry.room_id, user.id)
+        self.notify_observers(slot)           # publish the event
+        return slot
+
+class ClassCancelledNotifier(SlotObserver):     # observer 2 (notification.py)
+    def on_slot_freed(self, slot):
+        entry = self.repo.get_routine(slot.routine_id)
+        for cr in self.repo.users_of_section(entry.section, role="cr"):
+            self.notifier.send(cr.id, f"{entry.course} on {slot.date} ... has been cancelled.")
+
+# composition root: app/services/__init__.py
+cancellation = CancellationService(repo)
+cancellation.attach(engine)                                  # observer 1
+cancellation.attach(ClassCancelledNotifier(repo, notifier))  # observer 2
+\end{lstlisting}
+
+\begin{figure}[H]\centering
+\begin{tikzpicture}
+  \node[umlclass=cBlue] (subj) at (-4,0) {\umltitle{SlotSubject}\nodepart{second}- \_observers: list[SlotObserver]
+    \nodepart{third}+ attach(observer)\\+ detach(observer)\\+ notify\_observers(slot)};
+  \node[umlclass=cPurple] (obs) at (4,0) {\stereo{interface}\\\umltitle{\textit{SlotObserver}}\nodepart{second}\nodepart{third}+ \textit{on\_slot\_freed(slot)}};
+  \node[umlclass=cBlue] (cs) at (-4,-3.6) {\umltitle{CancellationService}\nodepart{second}- repo\\- clock\nodepart{third}+ cancel\_class(user, routine\_id, date)};
+  \node[umlclass=cTeal] (eng) at (1.6,-3.6) {\umltitle{AllocationEngine}\nodepart{second}- queues: FCFSQueues\nodepart{third}+ submit(request)\\+ on\_slot\_freed(slot)};
+  \node[umlclass=cTeal] (ccn) at (6.2,-3.6) {\umltitle{ClassCancelledNotifier}\nodepart{second}- notifier\nodepart{third}+ on\_slot\_freed(slot)};
+  \draw[inherit] (cs) -- (subj);
+  \draw[{Diamond[open,length=3mm,width=2.4mm]}-{Straight Barb[length=2mm]}, thick, draw=cGray] (subj.east) -- node[above, font=\tiny]{observers} node[above, pos=0.9, font=\tiny]{0..*} (obs.west);
+  \draw[realize] (eng.north) -- ++(0,0.6) -| (obs.south);
+  \draw[realize] (ccn.north) -- ++(0,0.6) -| (obs.south);
+\end{tikzpicture}
+\caption{UML class diagram of the Observer pattern}\label{fig:uml-observer}
+\end{figure}
+
+\paragraph{Rejected alternative: active polling.} A background thread could query the database every few seconds for
+newly freed slots and run the engine. This was actually proposed in pull request \#6 from the branch
+\code{feat/polling-notifier} and
+\emph{rejected} in review (Section~\ref{sec:prs}): polling puts constant load on the database even when nothing happens,
+adds a delay of up to one polling interval, needs thread handling inside Flask, and makes tests timing-dependent. The
+Observer reacts immediately, only when an event really occurs, and is trivial to test with a mock observer.
+
+%% ---------------------------------------------------------------------
+\section{Complete UML Class Diagram}
+\begin{figure}[H]\centering
+\resizebox{\textwidth}{!}{%
+\begin{tikzpicture}[every node/.append style={font=\tiny\ttfamily}]
+  % ----- row 1
+  \node[umlclass=cPurple] (Obs) at (10,0) {\stereo{interface}\\\umltitle{\textit{SlotObserver}}\nodepart{second}\nodepart{third}+ \textit{on\_slot\_freed(slot)}};
+  \node[umlclass=cBlue] (Subj) at (17,0) {\umltitle{SlotSubject}\nodepart{second}- \_observers: list\nodepart{third}+ attach(o)\\+ detach(o)\\+ notify\_observers(slot)};
+  % ----- row 2
+  \node[umlclass=cTeal] (Eng) at (4,-3.6) {\umltitle{AllocationEngine}\nodepart{second}- queues: FCFSQueues\\- processes: dict\\- clock\nodepart{third}+ submit(request): Booking\\+ on\_slot\_freed(slot): Booking};
+  \node[umlclass=cTeal] (CCN) at (11,-3.6) {\umltitle{ClassCancelledNotifier}\nodepart{second}- repo\\- notifier\nodepart{third}+ on\_slot\_freed(slot)};
+  \node[umlclass=cBlue] (Canc) at (17,-3.6) {\umltitle{CancellationService}\nodepart{second}- repo\\- clock\nodepart{third}+ cancel\_class(user, id, date)};
+  % ----- row 3
+  \node[umlclass=cTeal] (Q) at (-1.2,-8.2) {\umltitle{FCFSQueues}\nodepart{second}- repo\nodepart{third}+ any\_queue()\\+ specific\_queue(room\_id)\\+ candidates\_for(slot)};
+  \node[umlclass=cTeal] (Proc) at (4.6,-8.2) {\stereo{abstract}\\\umltitle{\textit{AllocationProcess}}\nodepart{second}\# repo, validator, notifier\nodepart{third}+ run(req, slot) \stereo{template}\\+ authenticate(req)\\+ validate\_clash(req, slot)\\+ \textit{room\_matches(req, slot)}\\+ execute\_allocation(req, slot)\\+ notify(req, slot)};
+  \node[umlclass=cAmber] (NS) at (11,-8.2) {\umltitle{NotificationService}\nodepart{second}- repo\\- gateway: EmailGateway\nodepart{third}+ send(user\_id, msg): bool};
+  \node[umlclass=cAmber] (GW) at (17,-8.2) {\stereo{interface}\\\umltitle{\textit{EmailGateway}}\nodepart{second}\nodepart{third}+ \textit{send(address, msg)}};
+  % ----- row 4
+  \node[umlclass=cTeal] (Any) at (1.8,-12.8) {\umltitle{AnyRoomAllocation}\nodepart{second}\nodepart{third}+ room\_matches()};
+  \node[umlclass=cTeal] (Spec) at (6.8,-12.8) {\umltitle{SpecificRoomAllocation}\nodepart{second}\nodepart{third}+ room\_matches()};
+  \node[umlclass=cOrange] (Val) at (12,-12.8) {\umltitle{ConflictValidator}\nodepart{second}- repo\nodepart{third}+ is\_free(section, date, period)};
+  \node[umlclass=cAmber] (Con) at (17,-12.8) {\umltitle{ConsoleEmailGateway}\nodepart{second}\nodepart{third}+ send(address, msg)};
+  % ----- row 5
+  \node[umlclass=cPurple] (Repo) at (8,-17) {\umltitle{Repository}\nodepart{second}- conn: sqlite3.Connection\nodepart{third}+ get\_user(), check\_login()\\+ add\_routine(), routine\_for\_section()\\+ add\_freed\_slot(), available\_slots()\\+ claim\_slot(id): bool\\+ add\_request(), pending\_requests()\\+ create\_booking(), mark\_fulfilled()\\+ add\_notification(), ...};
+  % ----- row 6: builder + models
+  \node[umlclass=cBlue] (Bld) at (-1.6,-22.2) {\stereo{builder}\\\umltitle{BookingRequestBuilder}\nodepart{second}- \_requester\_id, \_section\\- \_course, \_kind, \_room\_id\nodepart{third}+ requested\_by(id)\\+ for\_section(s), for\_course(c)\\+ any\_room(), specific\_room(id)\\+ build(): BookingRequest};
+  \node[umlclass=cGray] (BR) at (4.0,-22.2) {\stereo{dataclass}\\\umltitle{BookingRequest}\nodepart{second}requester\_id, section\\course, kind, room\_id\\id, status, created\_at\nodepart{third}};
+  \node[umlclass=cGray] (FS) at (8.0,-22.2) {\stereo{dataclass}\\\umltitle{FreedSlot}\nodepart{second}id, routine\_id\\date, period\\room\_id, status\nodepart{third}};
+  \node[umlclass=cGray] (RE) at (11.6,-22.2) {\stereo{dataclass}\\\umltitle{RoutineEntry}\nodepart{second}id, day, period\\room\_id, section\\course, teacher\_id\nodepart{third}};
+  \node[umlclass=cGray] (U) at (15.0,-22.2) {\stereo{dataclass}\\\umltitle{User}\nodepart{second}id, username\\full\_name, email\\role, section\nodepart{third}};
+  \node[umlclass=cGray] (B) at (18.0,-22.2) {\stereo{dataclass}\\\umltitle{Booking}\nodepart{second}id, request\_id\\slot\_id\nodepart{third}};
+  % ----- relations
+  \draw[inherit] (Canc) -- (Subj);
+  \draw[{Diamond[open,length=3mm,width=2.4mm]}-{Straight Barb[length=2mm]}, thick, draw=cGray] (Subj.west) -- node[above]{0..*} (Obs.east);
+  \draw[realize] (Eng.north) |- (Obs.west);
+  \draw[realize] (CCN.north) -- ++(0,0.7) -| (Obs.south);
+  \draw[compose] (Eng.south west) -- node[left]{1} (Q.north);
+  \draw[compose] (Eng.south) -- node[right]{2} (Proc.north -| Eng.south);
+  \draw[inherit] (Any.north) -- ++(0,0.7) -| (Proc.south);
+  \draw[inherit] (Spec.north) -- ++(0,0.7) -| (Proc.south);
+  \draw[assoc] (Proc.east |- NS.west) -- (NS.west);
+  \draw[assoc] (Proc.south east) -- (Val.north west);
+  \draw[assoc] (CCN.south) -- (NS.north);
+  \draw[assoc] (NS.east) -- (GW.west);
+  \draw[realize] (Con.north) -- (GW.south);
+  \draw[assoc] (Val.south) -- ([xshift=12mm]Repo.north);
+  \draw[assoc] (Q.south) |- (Repo.west);
+  \draw[assoc] (Canc.east) -- ++(1.2,0) |- (Repo.east);
+  \draw[depend] (Bld.east) -- node[above]{\stereo{creates}} (BR.west);
+  \draw[depend] (Repo.south) -- ++(0,-0.6) -| (BR.north);
+  \draw[depend] (Repo.south) -- node[right, pos=0.4]{\stereo{returns}} (FS.north);
+  \draw[depend] (Repo.south) -- ++(0,-0.6) -| (RE.north);
+  \draw[depend] (Repo.south) -- ++(0,-0.6) -| (U.north);
+  \draw[depend] (Repo.south) -- ++(0,-0.6) -| (B.north);
+\end{tikzpicture}}
+\caption{Complete UML class diagram of the service, data and model layers}\label{fig:uml-full}
+\end{figure}
+
+
+%% =====================================================================
+\chapter{Implementation}
+%% =====================================================================
+
+\section{Project Structure}
+\begin{lstlisting}[style=term, caption={Repository layout}, label=lst:tree]
+ruet-syncslot/
+|-- README.md  requirements.txt  requirements-dev.txt  run.py  pytest.ini  .coveragerc  .gitignore
+|-- .github/workflows/ci.yml          # GitHub Actions pipeline (self-directed tool)
+|-- app/
+|   |-- __init__.py                   # app factory, blueprint registration, reset-db command
+|   |-- config.py                     # settings, working days, class periods
+|   |-- schema.sql  db.py             # SQLite schema and connection helper
+|   |-- repository.py                 # the only class that contains SQL
+|   |-- models.py  seed.py            # dataclasses and demo routine
+|   |-- context.py                    # per-request repository / services
+|   |-- services/
+|   |   |-- __init__.py               # composition root (wires observers)
+|   |   |-- builder.py                # Builder pattern
+|   |   |-- allocation.py             # FCFS dual queue + Template Method
+|   |   |-- cancellation.py           # Observer subject
+|   |   |-- conflict_validator.py     # clash rules
+|   |   `-- notification.py           # notification service, e-mail gateway, observer 2
+|   |-- routes/  auth.py dashboard.py cancel.py requests.py notifications.py
+|   |-- templates/  base login dashboard routine cancel requests queue notifications (.html)
+|   `-- static/style.css
+|-- tests/
+|   |-- conftest.py                   # fixtures: in-memory DB, mock gateway, fixed clock
+|   |-- unit/         test_builder  test_allocation  test_cancellation  test_conflict_validator  test_notification
+|   |-- integration/  test_repository  test_fcfs_engine  test_routes
+|   `-- e2e/          test_selenium_flow
+`-- docs/report/                      # this report (LaTeX)
+\end{lstlisting}
+
+\begin{table}[H]\centering\small
+\caption{Mapping of functional modules to code}\label{tab:modmap}
+\begin{tabularx}{\textwidth}{|L{3.7cm}|Y|L{3.2cm}|}\hline
+\hrow\hd{Module} & \hd{Code} & \hd{Tests}\\\hline
+1 Identity \& Routine & \code{routes/auth.py}, \code{routes/dashboard.py}, \code{repository.py}, \code{seed.py} & \code{test\_repository}, \code{test\_routes}\\\hline
+2 FCFS Allocation & \code{services/allocation.py}, \code{services/builder.py}, \code{routes/requests.py} & \code{test\_allocation}, \code{test\_builder}, \code{test\_fcfs\_engine}\\\hline
+3 Manual Cancellation & \code{services/cancellation.py}, \code{routes/cancel.py} & \code{test\_cancellation}\\\hline
+4 Conflict Validator & \code{services/conflict\_validator.py} & \code{test\_conflict\_validator}\\\hline
+5 Notification & \code{services/notification.py}, \code{routes/notifications.py} & \code{test\_notification}\\\hline
+\end{tabularx}
+\end{table}
+
+%% =====================================================================
+\chapter{Configuration Management (Git/GitHub) and AI Integration}\label{ch:cm}
+%% =====================================================================
+
+\section{Branching Strategy}
+I used a simplified \emph{Git Flow}~\cite{progit}: \code{main} only receives releases, \code{develop} is the integration branch, and
+every piece of work is done on a short-lived branch that is merged into \code{develop} through a reviewed pull request.
+
+\begin{figure}[H]\centering
+\resizebox{\textwidth}{!}{%
+\begin{tikzpicture}[cm/.style={circle, draw=#1, fill=#1, minimum size=5pt, inner sep=0pt},
+   br/.style={font=\scriptsize\ttfamily, anchor=east}, line/.style={very thick, draw=#1},
+   bl/.style={font=\tiny, above=1pt, fill=white, inner sep=1pt}]
+  \node[br] at (-0.3,0) {main}; \node[br] at (-0.3,-1) {develop};
+  \node[br, text=cTeal] at (-0.3,-2.2) {data/rules}; \node[br, text=cBlue] at (-0.3,-3.4) {engine/docs};
+  \node[br, text=cOrange] at (-0.3,-4.6) {ui/ci/test}; \node[br, text=cGray] at (-0.3,-5.8) {rejected};
+  \foreach \y in {-2.2,-3.4,-4.6,-5.8} \draw[cGrayL, thin] (0,\y) -- (17.4,\y);
+  \draw[line=cRed] (0,0) -- (17.4,0); \draw[line=cBlue] (0.4,-1) -- (17.0,-1);
+  \node[cm=cRed] at (0,0) {}; \node[font=\tiny, above] at (0,0.05) {init};
+  \draw[line=cBlue] (0,0) -- (0.4,-1);
+  \foreach \xa/\xb/\y/\c/\l in {
+     0.8/2.4/-2.2/cTeal/{\#1 db-schema},
+     2.8/5.2/-2.2/cTeal/{\#3 cancellation},
+     8.4/10.0/-2.2/cTeal/{\#5 validator (revised)},
+     13.2/14.2/-2.2/cTeal/{\#9 routes},
+     5.6/8.2/-3.4/cBlue/{\#4 fcfs-engine},
+     10.4/13.0/-3.4/cBlue/{\#8 request-ui},
+     16.0/16.8/-3.4/cBlue/{\#12 docs},
+     1.2/4.4/-4.6/cOrange/{\#2 auth-routine-ui},
+     10.9/12.2/-4.6/cOrange/{\#7 notifications},
+     14.3/15.1/-4.6/cOrange/{\#10 ci},
+     15.3/15.9/-4.6/cOrange/{\#11 e2e}}{
+     \draw[line=\c] (\xa,-1) -- (\xa+0.25,\y) -- (\xb-0.25,\y) -- (\xb,-1);
+     \node[cm=\c] at (\xa+0.4,\y) {}; \node[cm=\c] at (\xb-0.4,\y) {};
+     \node[cm=cBlue] at (\xb,-1) {};
+     \node[bl] at ({(\xa+\xb)/2},\y) {\l};}
+  % rejected PR
+  \draw[line=cGray, dashed] (10.2,-1) -- (10.45,-5.8) -- (11.3,-5.8);
+  \node[cm=cGray] at (10.8,-5.8) {}; \node[font=\tiny, right, text=cRed] at (11.35,-5.8) {\#6 feat/polling-notifier -- closed, not merged};
+  % merge develop into request-ui -> conflict
+  \draw[line=cRed, dashed] (12.2,-1) -- (12.45,-3.4);
+  \node[star, star points=5, draw=cRed, fill=cRed, minimum size=7pt, inner sep=0pt] at (12.45,-3.4) {};
+  \node[font=\tiny, text=cRed, below] at (12.45,-3.5) {merge conflict resolved};
+  % release
+  \draw[line=cRed] (17.0,-1) -- (17.4,0); \node[cm=cRed] at (17.4,0) {};
+  \node[font=\tiny, above, align=center] at (17.4,0.05) {release v1.0.0\\\#13};
+\end{tikzpicture}}
+\caption{Branch and merge history (one lane per kind of branch)}\label{fig:gitgraph}
+\end{figure}
+
+\begin{table}[H]\centering\small
+\caption{Branch naming convention}\label{tab:branches}
+\begin{tabularx}{\textwidth}{|L{3.6cm}|Y|L{4.6cm}|}\hline
+\hrow\hd{Pattern} & \hd{Use} & \hd{Example}\\\hline
+\code{main} & Released, demo-ready code only; protected & --\\\hline
+\code{develop} & Integration branch; protected, PR + green CI required & --\\\hline
+\code{feat/<module>} & New feature or module & \code{feat/fcfs-engine}\\\hline
+\code{fix/<bug>} & Bug fix & \code{fix/cancel-past-date}\\\hline
+\code{test/<scope>} & Tests only & \code{test/e2e-selenium}\\\hline
+\code{ci/<scope>} & Pipeline changes & \code{ci/github-actions}\\\hline
+\code{docs/<scope>} & Documentation & \code{docs/readme-report}\\\hline
+\end{tabularx}
+\end{table}
+
+\section{Commit Messages}
+Commits follow the \emph{Conventional Commits} format \code{type(scope): summary} in the imperative mood, so the history
+reads like a change log and the TDD rhythm (\code{test} before \code{feat}) is visible.
+\begin{lstlisting}[style=term, caption={Excerpt of the commit history (\code{git log --oneline}, hashes omitted)}, label=lst:log]
+release: v1.0.0
+docs: complete README and project report
+test(e2e): Selenium flow in headless Chrome + CI job
+ci: run tests with coverage gate on GitHub Actions
+test(routes): HTTP integration tests for all modules
+merge: resolve conflict in app factory and nav (keep both blueprints)
+feat(ui): request form with any/specific toggle and queue page
+feat(notify): notification inbox page
+feat(notify): notification service and ClassCancelledNotifier observer
+test(notify): add failing tests with mocked e-mail gateway
+test(engine): integration tests with real validator
+fix(validator): also block when section already has a makeup booking
+feat(validator): block makeup class when section has a class
+feat(engine): dual-queue FCFS engine with template method
+test(engine): add failing tests for template method and FCFS
+feat(builder): implement BookingRequestBuilder
+test(builder): add failing tests for BookingRequestBuilder
+feat(cancel): cancel-class page for teachers
+feat(cancel): CancellationService as Observer subject
+test(cancel): add failing tests for cancellation subject
+feat(auth): login, roles and calendar-grid dashboard
+feat(repo): implement repository for users, routine, slots, requests
+test(repo): add failing repository tests
+feat(db): add SQLite schema and connection helper
+chore: initial project skeleton
+\end{lstlisting}
+
+\screenshotpair{git_commits.png}{GitHub commit history of the \texttt{develop} branch}{git_network.png}{GitHub \emph{Insights $\rightarrow$ Network} graph showing feature branches and merges}
+
+\section{Pull Requests and Reviews}\label{sec:prs}
+Every branch was merged through a pull request (PR). GitHub does not allow an author to approve their own pull
+request, so in this solo project I did a \textbf{self-review}: I opened the \emph{Files changed} tab, checked the diff
+against the list below, wrote my findings as review comments, and merged only when the required CI checks were green.
+
+\paragraph{Self-review checklist.} (1) Is there a test, committed before the code? (2) Are invalid inputs and role
+checks handled? (3) Does SQL stay inside the repository and use parameter binding? (4) Can I explain every changed line?
+(5) Are the commit messages meaningful?
+
+\begin{table}[H]\centering\small
+\caption{Pull request log}\label{tab:prs}
+\begin{tabularx}{\textwidth}{|C{0.8cm}|L{4.4cm}|Y|L{4.8cm}|}\hline
+\hrow\hd{PR} & \hd{Branch $\rightarrow$ develop} & \hd{Content} & \hd{Outcome}\\\hline
+\#1 & \code{feat/db-schema} & Schema, repository & Self-reviewed, merged\\\hline
+\#2 & \code{feat/auth-routine-ui} & Login, grid, routine & Self-reviewed, merged\\\hline
+\#3 & \code{feat/cancellation} & Cancel service and page & Self-reviewed, merged\\\hline
+\#4 & \code{feat/fcfs-engine} & Builder, FCFS engine & \textbf{Accepted}, merged\\\hline
+\#5 & \code{feat/conflict-validator} & Clash rules & \textbf{Revised}, then merged\\\hline
+\#6 & \code{feat/polling-notifier} & Polling thread & \textbf{Rejected}, closed\\\hline
+\#7 & \code{feat/notifications} & Observer, inbox & Self-reviewed, merged\\\hline
+\#8 & \code{feat/request-ui} & Request form, queues & \textbf{Merge conflict}, resolved\\\hline
+\#9 & \code{test/route-integration} & HTTP tests & Self-reviewed, merged\\\hline
+\#10 & \code{ci/github-actions} & CI workflow & Merged (first PR with checks)\\\hline
+\#11 & \code{test/e2e-selenium} & Selenium test & Merged, CI green\\\hline
+\#12 & \code{docs/readme-report} & README, report & Self-reviewed, merged\\\hline
+\#13 & \code{develop} $\rightarrow$ \code{main} & Release & Release v1.0.0 (tag)\\\hline
+\end{tabularx}
+\end{table}
+
+\paragraph{Accepted PR (\#4, FCFS engine).} The tests were committed before the implementation and the suite passed. My
+review note answers the main design question, ``why \code{heapq.merge} instead of sorting?'': both lists are already
+sorted by SQL, so a merge takes linear time. The PR was merged with a merge commit.
+
+\paragraph{Revised PR (\#5, conflict validator).} The first version only checked the routine. In self-review I wrote:
+\emph{``A section that already received a makeup slot in period 3 can still get a second one in period 3 -- also check
+existing bookings and add a test.''} I pushed
+\code{fix(validator): also block when section already has a makeup booking} with test \code{test\_path4\_...} and merged
+the updated PR. This review produced path 4 of the flow graph in Section~\ref{sec:flowgraph}.
+
+\paragraph{Rejected PR (\#6, polling notifier).} I tried a background thread that queries the database every 30 seconds
+for freed slots. I closed the PR with the comment: \emph{``Polling loads the DB even when nothing happens and delays
+allocation by up to 30 s. Implement the reaction as an observer of CancellationService instead.''} The idea was replaced
+by the Observer pattern in PR \#7.
+
+\screenshotpair{pr_accepted.png}{Accepted pull request \#4 with review comment}{pr_changes_requested.png}{Pull request \#5 with the review comment and follow-up commit}
+
+\section{Merge Conflict and Its Resolution}
+\paragraph{What happened.} I developed \code{feat/notifications} and \code{feat/request-ui} in parallel from the same
+\code{develop} commit. Both registered a new Flask blueprint in \code{app/\_\_init\_\_.py} and
+added a navigation link at the same place in \code{app/templates/base.html}. PR \#7 was merged first; when I
+merged the updated \code{develop} into \code{feat/request-ui}, Git reported:
+\begin{lstlisting}[style=term]
+Auto-merging app/__init__.py
+CONFLICT (content): Merge conflict in app/__init__.py
+Auto-merging app/templates/base.html
+CONFLICT (content): Merge conflict in app/templates/base.html
+Automatic merge failed; fix conflicts and then commit the result.
+\end{lstlisting}
+\begin{lstlisting}[style=diff, caption={Conflict markers in \code{app/\_\_init\_\_.py}}, label=lst:conflict]
+@<<<<<<< HEAD (feat/request-ui)
+    from .routes import auth, cancel, dashboard, requests
+    app.register_blueprint(auth.bp)
+    app.register_blueprint(dashboard.bp)
+    app.register_blueprint(cancel.bp)
+    app.register_blueprint(requests.bp)
+@=======
+    from .routes import auth, cancel, dashboard, notifications
+    app.register_blueprint(auth.bp)
+    app.register_blueprint(dashboard.bp)
+    app.register_blueprint(cancel.bp)
+    app.register_blueprint(notifications.bp)
+@>>>>>>> develop
+\end{lstlisting}
+
+\paragraph{How I resolved it.} Neither side was wrong -- both blueprints are needed. I kept both imports and both
+registrations (and, in \code{base.html}, both the ``Request Room/Queues'' links and the ``Notifications'' link), ran
+the full test suite, and committed the merge:
+\begin{lstlisting}[style=term]
+git checkout feat/request-ui
+git merge develop                      # conflict reported
+# edit both files: keep both sides, remove markers
+pytest                                 # 48 passed
+git add app/__init__.py app/templates/base.html
+git commit -m "merge: resolve conflict in app factory and nav (keep both blueprints)"
+git push                               # PR #8 updates, then merge
+\end{lstlisting}
+\paragraph{Lesson.} Registration lists are ``hot spots'' that every feature touches. Keeping one item per line and
+merging \code{develop} into a long-running branch early makes such conflicts small and easy to resolve.
+
+\screenshotpair{pr_rejected.png}{Rejected pull request \#6 closed with a review comment}{merge_conflict.png}{The merge conflict shown in VS Code / GitHub conflict editor}
+
+\section{Protection Rules, Releases and README}
+\begin{itemize}
+  \item \textbf{Branch protection} on \code{main} and \code{develop}: pull request required (no second approval, because the project is solo), status checks
+        \code{Unit + integration tests} and \code{Selenium end-to-end test} must pass, no force-push.
+  \item \textbf{Release:} PR \#13 merged \code{develop} into \code{main}; tag \code{v1.0.0} and a GitHub Release with
+        release notes mark the final version.
+  \item \textbf{README} explains the problem, modules, patterns, set-up, demo accounts, tests, CI, Git conventions and
+        the AI-usage statement.
+\end{itemize}
+\screenshotpair{branch_protection.png}{Branch protection rule for \texttt{develop} (required PR and status checks)}{github_release.png}{GitHub Release v1.0.0 and the rendered README}
+
+\section{My Work and AI Assistance}\label{sec:ai}
+As allowed by the sessional rules, I used \textbf{Claude (Anthropic)} as an assistant, and its use is stated here. The
+main parts of the project -- the rules, the design and the core logic -- are my own work; AI was used for supporting and
+repetitive parts. I have read and run the submitted code and can explain it in the viva.
+
+\begin{table}[H]\centering\small
+\caption{Main parts (my work) and supporting parts (AI-assisted)}\label{tab:ai}
+\begin{tabularx}{\textwidth}{|L{3.5cm}|Y|Y|}\hline
+\hrow\hd{Area} & \hd{What I did} & \hd{What Claude did}\\\hline
+\multicolumn{3}{|l|}{\textbf{Main parts}}\\\hline
+Requirements, process & FCFS rules, user stories, scope, process model & --\\\hline
+FCFS engine, Builder & Design, tests and implementation & Discussed queue merge\\\hline
+Template Method, Observer & Pattern choice, rejected alternatives, code & --\\\hline
+Cancellation, validator & Rules, flow graph, basis paths, tests & Edge-case ideas\\\hline
+Concurrency & Implemented and tested the optimistic lock & Pointed out the race, suggested atomic \code{UPDATE}\\\hline
+Testing & TDD, mocks, expected results, debugging & Suggested edge cases\\\hline
+Git workflow & Branches, PRs, self-review, conflict resolution & --\\\hline
+\multicolumn{3}{|l|}{\textbf{Supporting parts}}\\\hline
+UI boilerplate & Adapted names and rules, removed what was not needed & Drafted Jinja2 templates and CSS\\\hline
+Database, demo data & Chose tables and constraints, verified data & Drafted schema skeleton and seed data\\\hline
+CI file & Understood each step, set the gate and job order & Drafted the first YAML\\\hline
+Metrics arithmetic & Chose ratings, interpreted results & Checked FP/COCOMO/PERT calculations\\\hline
+Report & Supplied project facts, checked numbers, approved text & Helped edit text, LaTeX tables and TikZ diagrams\\\hline
+\end{tabularx}
+\end{table}
+
+\paragraph{Verification rule.} No AI output was committed without (1) a test or a run that checks it, (2) a self-review
+in a pull request, and (3) my being able to explain it. I rejected two AI suggestions: using an ORM (too much hidden
+behaviour to understand fully) and a polling scheduler (tried in PR \#6, replaced by the Observer pattern).
+
+%% =====================================================================
+\chapter{New Tool (Self-Directed Learning): GitHub Actions}\label{ch:actions}
+%% =====================================================================
+
+\section{Why GitHub Actions}
+Running tests by hand on my own laptop does not prove that the code \emph{in the repository} works: I may forget to run
+the tests, my laptop may have a different Python version, or a file may never have been committed. Working alone, I also
+had no second person to notice this. I needed a neutral machine that tests every push automatically and blocks broken
+code from being merged. I chose GitHub Actions~\cite{gha} because my code was already on GitHub, it is free for public
+repositories, it needs no server, and its results appear directly inside the pull request, where I decide whether to
+merge.
+
+\section{Concepts Learned}
+\begin{table}[H]\centering\small
+\caption{GitHub Actions concepts I had to learn}\label{tab:gha-concepts}
+\begin{tabularx}{\textwidth}{|L{2.8cm}|Y|}\hline
+\hrow\hd{Concept} & \hd{Meaning and use here}\\\hline
+Workflow & A YAML file in \code{.github/workflows/}; mine is \code{ci.yml}.\\\hline
+Event (\code{on:}) & What starts the workflow: \code{push} to working branches and every \code{pull\_request} to \code{develop}/\code{main}.\\\hline
+Job, runner & A job runs on a fresh virtual machine (\code{ubuntu-latest}). There are two jobs: \code{test} and \code{e2e}.\\\hline
+Step, action & A step is a shell command or a reusable action, e.g.\ \code{actions/checkout@v4}, \code{actions/setup-python@v5}.\\\hline
+Matrix & Runs the same job for several configurations; tests run on Python 3.11 and 3.12 in parallel.\\\hline
+\code{needs:} & Job dependency: the slow Selenium job runs only if the unit/integration job passed.\\\hline
+Cache & \code{cache: pip} re-uses downloaded packages between runs (faster pipeline).\\\hline
+Artifact & Files kept after the run; the HTML coverage report is uploaded.\\\hline
+Job summary & Markdown written to \code{\$GITHUB\_STEP\_SUMMARY}; the coverage table is printed there.\\\hline
+Status check & The result of a job shown on the PR; branch protection requires it to be green before merging.\\\hline
+\end{tabularx}
+\end{table}
+
+\section{Comparison with an Alternative: Jenkins}
+\begin{table}[H]\centering\small
+\caption{GitHub Actions versus Jenkins for this project}\label{tab:gha-vs-jenkins}
+\begin{tabularx}{\textwidth}{|L{3cm}|Y|Y|}\hline
+\hrow\hd{Criterion} & \hd{GitHub Actions (chosen)} & \hd{Jenkins (rejected)}\\\hline
+Set-up & Add one YAML file; nothing to install & Install and maintain a Jenkins server (Java), plugins and agents\\\hline
+Hosting cost & Free GitHub-hosted runners & Needs an always-on machine; my laptop is not always on\\\hline
+GitHub integration & Native: checks on PRs, branch protection, artifacts, summaries & Through plugins and webhooks that must be configured\\\hline
+Pipeline as code & YAML, versioned with the code & Jenkinsfile (Groovy), also versioned\\\hline
+Flexibility & Very good; large marketplace of actions & Excellent; thousands of plugins, full control of agents\\\hline
+Best suited for & Solo developers and small teams on GitHub & Large organisations with own infrastructure\\\hline
+Learning curve & Low -- one YAML file to a first green run & Higher -- server, security, plugin management\\\hline
+\end{tabularx}
+\end{table}
+Jenkins is more powerful for big companies, but for one developer with a short deadline the zero-maintenance,
+GitHub-native solution was clearly the better choice. GitLab CI was also considered but would have required moving the
+repository.
+
+\section{My Pipeline}
+\begin{figure}[H]\centering
+\begin{tikzpicture}[node distance=0.55cm and 0.45cm, st/.style={box=#1, minimum width=2.15cm, minimum height=1.05cm, font=\scriptsize}]
+  \node[st=cGray] (ev) {push /\\pull\_request};
+  \node[st=cBlue, right=of ev] (co) {checkout\\setup Python\\(3.11 / 3.12)};
+  \node[st=cBlue, right=of co] (in) {pip install\\(cached)};
+  \node[st=cTeal, right=of in] (te) {pytest +\\coverage};
+  \node[st=cAmber, right=of te] (gate) {coverage\\$\geq 90\,\%$?};
+  \node[st=cRed, right=0.9cm of gate] (bad) {PR check red\\$\Rightarrow$ merge\\blocked};
+  \node[st=cPurple, below=1.3cm of te] (art) {job summary +\\HTML artifact};
+  \node[st=cOrange, below=1.3cm of gate] (e2e) {job \code{e2e}:\\Selenium in\\headless Chrome};
+  \node[st=cGreen, below=1.3cm of co] (ok) {PR check green\\$\Rightarrow$ merge\\allowed};
+  \draw[arr] (ev) -- (co); \draw[arr] (co) -- (in); \draw[arr] (in) -- (te); \draw[arr] (te) -- (gate);
+  \draw[arr] (gate) -- node[above, font=\tiny]{no} (bad);
+  \draw[arr] (gate) -- node[right, font=\tiny]{yes (\code{needs: test})} (e2e);
+  \draw[arr] (te) -- (art);
+  \draw[arr] (e2e.south) -- ++(0,-0.45) -| node[pos=0.25, below, font=\tiny]{pass} (ok.south);
+  \draw[arr] (e2e.east) -| node[pos=0.75, right, font=\tiny]{fail} (bad.south);
+  \node[draw=cGray, dashed, rounded corners, fit=(co)(in)(te)(gate), inner sep=5pt, label={[font=\tiny]above:{job \code{test} (matrix: Python 3.11 and 3.12 in parallel)}}] {};
+\end{tikzpicture}
+\caption{CI pipeline implemented with GitHub Actions}\label{fig:pipeline}
+\end{figure}
+
+\begin{lstlisting}[style=yml, caption={\code{.github/workflows/ci.yml}}, label=lst:ci]
+name: CI
+on:
+  push:
+    branches: [main, develop, "feat/**", "fix/**", "test/**", "ci/**", "docs/**"]
+  pull_request:
+    branches: [main, develop]
+
+jobs:
+  test:
+    name: Unit + integration tests (Python ${{ matrix.python-version }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.11", "3.12"]
+    steps:
+      - name: Check out code
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+          cache: pip
+      - name: Install dependencies
+        run: pip install -r requirements-dev.txt
+      - name: Run tests with coverage (fail if below 90%)
+        run: >
+          pytest -m "not e2e"
+          --cov=app --cov-report=term-missing
+          --cov-report=html --cov-fail-under=90
+      - name: Write coverage table to the job summary
+        if: matrix.python-version == '3.12'
+        run: |
+          echo "## Test coverage" >> "$GITHUB_STEP_SUMMARY"
+          coverage report --format=markdown >> "$GITHUB_STEP_SUMMARY"
+      - name: Upload HTML coverage report
+        if: matrix.python-version == '3.12'
+        uses: actions/upload-artifact@v4
+        with:
+          name: coverage-report
+          path: htmlcov/
+
+  e2e:
+    name: Selenium end-to-end test
+    needs: test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - name: Install dependencies
+        run: pip install -r requirements-dev.txt
+      - name: Run Selenium tests (headless Chrome)
+        run: pytest -m e2e -v
+\end{lstlisting}
+
+\section{Real Use in the Project}
+\begin{itemize}
+  \item From PR \#10 onward every pull request showed two required checks; a PR could not be merged while a check was
+        red. PRs \#11--\#13 were merged only after green runs.
+  \item The 90\,\% coverage gate makes ``tests later'' impossible: a PR that adds code without tests lowers coverage and
+        fails.
+  \item The Python 3.11/3.12 matrix proved the app is not tied to one interpreter version (NFR-7).
+  \item The coverage table in the job summary is the evidence for the test coverage summary in Section~\ref{sec:cov}.
+  \item Problems I solved while learning: YAML indentation errors (the workflow silently did not start), quoting of
+        \code{"feat/**"} branch patterns, and making Selenium run headless on a runner without a display
+        (\code{--headless=new}, \code{--no-sandbox}). Locally, Chrome and ChromeDriver versions must match; on the runner
+        Selenium Manager downloads the correct driver automatically.
+\end{itemize}
+
+\screenshotpair{actions_runs.png}{GitHub Actions: list of workflow runs (green and red) for pushes and pull requests}{pr_checks.png}{Required status checks shown on a pull request}
+\screenshot{actions_summary.png}{Workflow run with the matrix jobs, the e2e job and the coverage table in the job summary}
+
+%% =====================================================================
+\chapter{Software Testing and Debugging}\label{ch:testing}
+%% =====================================================================
+
+\section{Testing Strategy}
+I combined \textbf{test levels} (unit $\rightarrow$ integration $\rightarrow$ system/end-to-end $\rightarrow$
+regression in CI) with \textbf{test-design techniques} (white-box basis path testing, black-box equivalence
+partitioning and boundary values). Unit tests were written first (TDD) with pytest~\cite{pytest} and isolate the code from the database, the
+e-mail service and the clock with mocks.
+
+\begin{figure}[H]\centering
+\begin{tikzpicture}
+  \fill[cOrangeL, draw=cOrange, thick] (-1.2,4.2) -- (1.2,4.2) -- (0,5.6) -- cycle;
+  \node[font=\scriptsize\bfseries, align=center] at (0,4.65) {E2E\\1};
+  \fill[cTealL, draw=cTeal, thick] (-2.6,2.3) -- (2.6,2.3) -- (1.25,4.1) -- (-1.25,4.1) -- cycle;
+  \node[font=\scriptsize\bfseries, align=center] at (0,3.2) {Integration\\22};
+  \fill[cBlueL, draw=cBlue, thick] (-4.2,0) -- (4.2,0) -- (2.7,2.2) -- (-2.7,2.2) -- cycle;
+  \node[font=\scriptsize\bfseries, align=center] at (0,1.1) {Unit (TDD, mocks)\\37};
+  \node[font=\scriptsize, anchor=west, align=left] at (2.2,4.9) {Selenium + headless Chrome, real server};
+  \node[font=\scriptsize, anchor=west, align=left] at (3.0,3.2) {real SQLite, Flask test client};
+  \node[font=\scriptsize, anchor=west, align=left] at (4.4,1.1) {mocked repository, gateway, clock\\milliseconds per test};
+  \draw[arr] (-5.0,0.2) -- node[left, font=\tiny, align=right, rotate=90, anchor=south]{slower, more realistic} (-5.0,5.4);
+\end{tikzpicture}
+\caption{Test pyramid of RUET SyncSlot (number of automated tests per level)}\label{fig:pyramid}
+\end{figure}
+
+\begin{table}[H]\centering\small
+\caption{Test levels and techniques}\label{tab:levels}
+\begin{tabularx}{\textwidth}{|L{2.4cm}|L{3.8cm}|Y|L{1.4cm}|}\hline
+\hrow\hd{Level} & \hd{Files} & \hd{What and how} & \hd{Tests}\\\hline
+Unit & \code{tests/unit/*} & Builder (EP/BVA), validator (basis paths), template method order, engine, cancellation rules, notification -- all with mocks & 37\\\hline
+Integration & \code{test\_repository}, \code{test\_fcfs\_engine} & Repository SQL and the engine with the real validator on in-memory SQLite & 11\\\hline
+Integration (HTTP) & \code{test\_routes} & Every page and role through the Flask test client; full cancel $\rightarrow$ request flow & 11\\\hline
+System / E2E & \code{tests/e2e} & Selenium drives Chrome against a live server (UI toggle, flash messages, inbox, grid) & 1\\\hline
+Regression & GitHub Actions & All of the above on every push and PR & 60\\\hline
+\end{tabularx}
+\end{table}
+
+\section{Test-Driven Development}
+\begin{figure}[H]\centering
+\begin{tikzpicture}
+  \node[circle, draw=cRed, fill=cRedL, thick, minimum size=2.2cm, align=center, font=\small\bfseries] (r) at (90:2.2) {RED\\\scriptsize\normalfont write a\\failing test};
+  \node[circle, draw=cGreen, fill=cGreenL, thick, minimum size=2.2cm, align=center, font=\small\bfseries] (g) at (-30:2.2) {GREEN\\\scriptsize\normalfont minimal code\\to pass};
+  \node[circle, draw=cBlue, fill=cBlueL, thick, minimum size=2.2cm, align=center, font=\small\bfseries] (f) at (210:2.2) {REFACTOR\\\scriptsize\normalfont clean up,\\tests stay green};
+  \draw[-{Stealth[length=3mm]}, very thick, draw=cGray] (r) to[bend left=30] node[right, font=\tiny]{\code{git commit test(...)}} (g);
+  \draw[-{Stealth[length=3mm]}, very thick, draw=cGray] (g) to[bend left=30] node[below, font=\tiny]{\code{git commit feat(...)}} (f);
+  \draw[-{Stealth[length=3mm]}, very thick, draw=cGray] (f) to[bend left=30] node[left, font=\tiny]{next behaviour} (r);
+\end{tikzpicture}
+\caption{The TDD cycle and how it shows in the commit history}\label{fig:tdd}
+\end{figure}
+
+For each module the test file was committed \emph{before} the implementation (see the \code{test(...)} $\rightarrow$
+\code{feat(...)} pairs in Code~\ref{lst:log}).
+
+\paragraph{Example: Builder.} Step 1 (RED) -- \code{tests/unit/test\_builder.py} was committed first. Running it failed
+because the module did not exist yet:
+\begin{lstlisting}[style=term]
+$ pytest tests/unit/test_builder.py
+==================================== ERRORS ====================================
+_________________ ERROR collecting tests/unit/test_builder.py __________________
+tests/unit/test_builder.py:8: in <module>
+    from app.services.builder import BookingRequestBuilder, BuilderError
+E   ModuleNotFoundError: No module named 'app.services.builder'
+!!!!!!!!!!!!!!!!!!!! Interrupted: 1 error during collection !!!!!!!!!!!!!!!!!!!!
+\end{lstlisting}
+Step 2 (GREEN) -- \code{builder.py} was written until all nine tests passed (\code{9 passed}). Step 3 (REFACTOR) --
+the methods were changed to \code{return self} so calls can be chained; the tests stayed green.
+
+\begin{lstlisting}[style=py, caption={The TDD tests that drove the Builder (excerpt)}, label=lst:tddbuilder]
+def test_builds_specific_room_request():
+    req = (BookingRequestBuilder().requested_by(2).for_section("CSE-22-B")
+           .for_course("CSE 3206").specific_room(4).build())
+    assert (req.kind, req.room_id, req.course) == ("specific", 4, "CSE 3206")
+
+@pytest.mark.parametrize("builder, message", [
+    (BookingRequestBuilder().for_section("A").any_room(), "requester"),
+    (BookingRequestBuilder().requested_by(1).any_room(), "section"),
+    (BookingRequestBuilder().requested_by(1).for_section("   ").any_room(), "section"),
+    (BookingRequestBuilder().requested_by(1).for_section("A"), "any room"),
+    (BookingRequestBuilder().requested_by(1).for_section("A").specific_room(None), "needs a room"),
+])
+def test_invalid_requests_are_rejected(builder, message):
+    with pytest.raises(BuilderError, match=message):
+        builder.build()
+\end{lstlisting}
+
+\begin{table}[H]\centering\small
+\caption{TDD order of commits per module}\label{tab:tddorder}
+\begin{tabularx}{\textwidth}{|L{3cm}|Y|Y|}\hline
+\hrow\hd{Module} & \hd{RED commit (tests first)} & \hd{GREEN commit (implementation)}\\\hline
+Repository & \code{test(repo): add failing repository tests} & \code{feat(repo): implement repository ...}\\\hline
+Cancellation & \code{test(cancel): add failing tests ...} & \code{feat(cancel): CancellationService as Observer subject}\\\hline
+Builder & \code{test(builder): add failing tests ...} & \code{feat(builder): implement BookingRequestBuilder}\\\hline
+FCFS engine & \code{test(engine): add failing tests for template method and FCFS} & \code{feat(engine): dual-queue FCFS engine ...}\\\hline
+Notification & \code{test(notify): add failing tests with mocked e-mail gateway} & \code{feat(notify): notification service ...}\\\hline
+\end{tabularx}
+\end{table}
+
+\section{Mocks: Isolating External Dependencies}
+\begin{table}[H]\centering\small
+\caption{Dependencies replaced by mocks}\label{tab:mocks}
+\begin{tabularx}{\textwidth}{|L{3.2cm}|L{4.4cm}|Y|}\hline
+\hrow\hd{Dependency} & \hd{Mock technique} & \hd{Why}\\\hline
+Database (Repository) & \code{Mock()} with \code{return\_value} per method & Test the validator and the template method without SQL; control every branch\\\hline
+E-mail service (network) & \code{Mock(spec=EmailGateway)}, \code{side\_effect=GatewayError} & No real e-mails; simulate a failing SMTP server\\\hline
+Clock (\code{date.today}) & Injected \code{clock=lambda: SUNDAY} & Tests give the same result on any day\\\hline
+Validator, notifier in engine & \code{Mock()} & Build the engine before those modules existed\\\hline
+Observers & \code{Mock(spec=SlotObserver)} & Verify that the subject calls every attached observer once\\\hline
+Step order of \code{run()} & One \code{MagicMock} as manager of all steps & Assert the exact call order of the template method\\\hline
+\end{tabularx}
+\end{table}
+
+\begin{lstlisting}[style=py, caption={Mocking the external e-mail gateway -- \code{tests/unit/test\_notification.py}}, label=lst:mockmail]
+def make(gateway=None, user=USER):
+    repo = Mock()                                   # database mocked
+    repo.get_user.return_value = user
+    gateway = gateway or Mock(spec=EmailGateway)    # network mocked
+    return NotificationService(repo, gateway), repo, gateway
+
+def test_gateway_failure_keeps_in_app_copy():
+    gateway = Mock(spec=EmailGateway)
+    gateway.send.side_effect = GatewayError("SMTP down")   # simulate an outage
+    service, repo, _ = make(gateway)
+    assert service.send(4, "Room allocated") is False
+    repo.add_notification.assert_called_once()              # inbox copy still saved
+\end{lstlisting}
+
+\section{White-Box Test Design: Flow Graph and Basis Paths}\label{sec:flowgraph}
+The conflict validator decides whether a section is free in a period. Its code was numbered into flow-graph nodes:
+\begin{lstlisting}[style=py, caption={\code{ConflictValidator.is\_free} with flow-graph node numbers}, label=lst:isfree, numbers=none]
+def is_free(self, section, iso_date, period):
+    entry = self.repo.routine_for_section(section,                     # (1)
+                                          weekday_name(iso_date), period)
+    if entry is not None:                                               # (2)
+        if not self.repo.is_cancelled(entry.id, iso_date):              # (3)
+            return False      # regular class is still running          # (4)
+    if self.repo.booking_exists_for_section(section, iso_date, period): # (5)
+        return False          # already has a makeup class              # (6)
+    return True                                                         # (7)
+\end{lstlisting}
+
+\begin{figure}[H]\centering
+\begin{tikzpicture}[fg/.style={circle, draw=#1, fill=#1L, thick, minimum size=0.85cm, font=\small\bfseries},
+   fg/.default=cBlue, e/.style={-{Stealth[length=2.4mm]}, thick, draw=cGray}, lb/.style={font=\scriptsize, fill=white, inner sep=1pt}]
+  \node[fg] (n1) at (0,0) {1};
+  \node[fg=cAmber] (n2) at (0,-1.6) {2};
+  \node[fg=cAmber] (n3) at (-1.8,-3.1) {3};
+  \node[fg=cRed] (n4) at (-3.4,-4.6) {4};
+  \node[fg=cAmber] (n5) at (0,-4.6) {5};
+  \node[fg=cRed] (n6) at (-1.2,-6.2) {6};
+  \node[fg=cGreen] (n7) at (1.4,-6.2) {7};
+  \node[circle, draw=cGray, fill=cGray, minimum size=0.5cm, label={[font=\scriptsize]below:exit}] (ex) at (-1.2,-7.8) {};
+  \draw[e] (n1) -- (n2);
+  \draw[e] (n2) -- node[lb]{T} (n3);
+  \draw[e] (n2) -- node[lb]{F} (n5);
+  \draw[e] (n3) -- node[lb]{T (not cancelled)} (n4);
+  \draw[e] (n3) -- node[lb]{F} (n5);
+  \draw[e] (n5) -- node[lb]{T} (n6);
+  \draw[e] (n5) -- node[lb]{F} (n7);
+  \draw[e] (n4) |- (ex);
+  \draw[e] (n6) -- (ex);
+  \draw[e] (n7) |- (ex);
+  \node[font=\scriptsize, text=cGray] at (1.0,-2.9) {R1};
+  \node[font=\scriptsize, text=cGray] at (-1.4,-4.6) {R2};
+  \node[font=\scriptsize, text=cGray] at (0.1,-5.9) {R3};
+  \node[font=\scriptsize, text=cGray] at (2.6,-3.6) {R4 (outside)};
+  % legend
+  \node[draw=cGray, fill=white, font=\scriptsize, align=left, anchor=north west] at (3.6,0.3) {
+    \textcolor{cAmber}{$\bullet$} predicate node (decision)\\
+    \textcolor{cRed}{$\bullet$} return False (busy)\\
+    \textcolor{cGreen}{$\bullet$} return True (free)\\[3pt]
+    Nodes $N = 8$ (incl.\ exit)\\
+    Edges $E = 10$\\
+    Predicate nodes $P = 3$ (2, 3, 5)\\
+    Regions $R = 4$};
+\end{tikzpicture}
+\caption{Flow graph of \code{ConflictValidator.is\_free}}\label{fig:flowgraph}
+\end{figure}
+
+\paragraph{Cyclomatic complexity} computed in three ways~\cite{pressman}:
+\[
+V(G) = E - N + 2 = 10 - 8 + 2 = 4, \qquad V(G) = P + 1 = 3 + 1 = 4, \qquad V(G) = R = 4 .
+\]
+Therefore \textbf{four independent paths} must be tested.
+
+\begin{table}[H]\centering\small
+\caption{Basis paths and the test cases derived from them}\label{tab:paths}
+\begin{tabularx}{\textwidth}{|C{0.9cm}|L{2.6cm}|Y|L{1.6cm}|L{3.6cm}|C{1cm}|}\hline
+\hrow\hd{Path} & \hd{Nodes} & \hd{Input (mocked repository)} & \hd{Expected} & \hd{Test function} & \hd{Result}\\\hline
+P1 & 1-2-5-7-exit & no routine entry, no booking & \code{True} & \code{test\_path1\_no\_class\_no\_booking\_is\_free} & Pass\\\hline
+P2 & 1-2-3-4-exit & routine entry exists, not cancelled & \code{False} & \code{test\_path2\_regular\_class\_running\_is\_busy} & Pass\\\hline
+P3 & 1-2-3-5-7-exit & entry exists but cancelled that date, no booking & \code{True} & \code{test\_path3\_own\_class\_cancelled\_is\_free} & Pass\\\hline
+P4 & 1-2-5-6-exit & no routine entry, makeup booking exists & \code{False} & \code{test\_path4\_existing\_makeup\_booking\_is\_busy} & Pass\\\hline
+\end{tabularx}
+\end{table}
+
+\section{Black-Box Test Design}
+\begin{table}[H]\centering\small
+\caption{Equivalence classes and boundary values}\label{tab:ep}
+\begin{tabularx}{\textwidth}{|L{2.6cm}|L{3.3cm}|Y|L{2.6cm}|}\hline
+\hrow\hd{Input} & \hd{Valid classes} & \hd{Invalid classes / boundaries} & \hd{Tests}\\\hline
+Request kind & any; specific + room & none chosen; specific without room & \code{test\_builder} (5 cases)\\\hline
+Section text & ``CSE-22-A'' & missing; only spaces \code{"   "} & \code{test\_builder}\\\hline
+Course text & any text & blank $\rightarrow$ default ``Makeup class'' & \code{test\_default\_course...}\\\hline
+Cancel date & today, future same weekday & yesterday (past boundary); next day (wrong weekday) & \code{test\_invalid\_cancellations}\\\hline
+Canceller & own teacher; admin & CR; other teacher; unknown class id & \code{test\_invalid\_cancellations}\\\hline
+Cancel twice & first time & second time on same date & \code{test\_invalid\_cancellations}\\\hline
+Login & correct password & wrong password; unknown user & \code{test\_login\_checks\_password\_hash}\\\hline
+Routine entry & free room/section & room or section already used in that period; missing field & \code{test\_admin\_adds\_routine...}\\\hline
+\end{tabularx}
+\end{table}
+
+\section{System Test with Selenium}\label{sec:selenium}
+The Flask test client cannot run JavaScript or show what a user really sees. Selenium~\cite{selenium} drives a real browser, so it
+verifies the request-type toggle, the buttons, the flash messages and the grid together. Only one complete user journey
+is automated at this level because browser tests are slow; detailed cases stay in the faster unit and integration tests.
+
+\begin{lstlisting}[style=py, caption={End-to-end test -- \code{tests/e2e/test\_selenium\_flow.py} (excerpt)}, label=lst:selenium]
+def test_teacher_frees_slot_and_cr_gets_it(live_server, browser):
+    app, base = live_server
+    routine_id, day = next_class(app)
+    login(browser, base, "rahman", "teacher123")              # 1. teacher frees a slot
+    browser.find_element(By.ID, "nav-cancel").click()
+    browser.find_element(By.ID, f"cancel-{routine_id}-{day}").click()
+    assert "now available for booking" in flash_text(browser)
+
+    login(browser, base, "cr_c", "cr123")                     # 2. CR asks for any room
+    browser.find_element(By.ID, "nav-request").click()
+    room_field = browser.find_element(By.ID, "room-field")
+    assert room_field.value_of_css_property("display") == "none"
+    browser.find_element(By.ID, "kind-specific").click()      #    toggle shows room picker
+    assert room_field.value_of_css_property("display") == "block"
+    browser.find_element(By.ID, "kind-any").click()
+    browser.find_element(By.ID, "course").send_keys("CSE 3205 makeup")
+    browser.find_element(By.ID, "submit-request").click()
+    assert "Room allocated instantly" in flash_text(browser)
+
+    assert browser.find_element(By.ID, "unread").text == "1"  # 3. notification + grid
+    browser.get(f"{base}/?date={day}")
+    assert "CSE 3205 makeup" in browser.find_element(By.ID, "occupancy-grid").text
+\end{lstlisting}
+
+\section{Test Results}
+\begin{table}[H]\centering\small
+\caption{Test execution summary (all tests pass)}\label{tab:results}
+\begin{tabular}{|l|l|c|c|}\hline
+\hrow\hd{Level} & \hd{Test file} & \hd{Tests} & \hd{Result}\\\hline
+Unit & \code{test\_builder.py} & 9 & 9 passed\\\hline
+Unit & \code{test\_allocation.py} & 9 & 9 passed\\\hline
+Unit & \code{test\_cancellation.py} & 9 & 9 passed\\\hline
+Unit & \code{test\_conflict\_validator.py} & 5 & 5 passed\\\hline
+Unit & \code{test\_notification.py} & 5 & 5 passed\\\hline
+Integration & \code{test\_repository.py} & 6 & 6 passed\\\hline
+Integration & \code{test\_fcfs\_engine.py} & 5 & 5 passed\\\hline
+Integration & \code{test\_routes.py} & 11 & 11 passed\\\hline
+System (E2E) & \code{test\_selenium\_flow.py} & 1 & 1 passed\\\hline
+\multicolumn{2}{|l|}{\textbf{Total}} & \textbf{60} & \textbf{60 passed, 0 failed}\\\hline
+\end{tabular}
+\end{table}
+\screenshot[0.8\textwidth]{pytest_terminal.png}{Local test run with the coverage report in the terminal}
+
+\section{Test Coverage Summary}\label{sec:cov}
+\begin{table}[H]\centering\small
+\caption{Statement coverage per module (coverage.py, full test suite)}\label{tab:coverage}
+\begin{tabularx}{\textwidth}{|Y|r|r|r|}\hline
+\hrow\hd{Module} & \hd{Statements} & \hd{Missed} & \hd{Coverage}\\\hline
+\code{app/\_\_init\_\_.py}, \code{config.py}, \code{context.py}, \code{db.py}, \code{models.py} & 127 & 0 & 100\,\%\\\hline
+\code{app/repository.py} & 132 & 1 & 99\,\%\\\hline
+\code{app/routes/auth.py} & 48 & 1 & 98\,\%\\\hline
+\code{app/routes/cancel.py}, \code{dashboard.py}, \code{notifications.py}, \code{requests.py} & 141 & 0 & 100\,\%\\\hline
+\code{app/services/\_\_init\_\_.py} & 20 & 0 & 100\,\%\\\hline
+\code{app/services/allocation.py} & 72 & 0 & 100\,\%\\\hline
+\code{app/services/builder.py} & 37 & 0 & 100\,\%\\\hline
+\code{app/services/cancellation.py} & 40 & 0 & 100\,\%\\\hline
+\code{app/services/conflict\_validator.py} & 14 & 0 & 100\,\%\\\hline
+\code{app/services/notification.py} & 31 & 0 & 100\,\%\\\hline
+\textbf{Total} & \textbf{662} & \textbf{2} & \textbf{99\,\%}\\\hline
+\end{tabularx}
+\end{table}
+
+\begin{figure}[H]\centering
+\begin{tikzpicture}
+\begin{axis}[ybar, width=\textwidth, height=6.2cm, ymin=0, ymax=105, bar width=10pt,
+  symbolic x coords={builder, allocation, cancellation, validator, notification, repository, total},
+  xtick=data, ylabel={Statement coverage (\%)}, legend style={at={(0.5,-0.18)}, anchor=north, legend columns=2, font=\small},
+  tick label style={font=\small},
+  ymajorgrids, grid style={cGrayL}, enlarge x limits=0.08, axis x line*=bottom, axis y line*=left]
+  \addplot[fill=cTeal, draw=cTeal] coordinates {(builder,100) (allocation,89) (cancellation,100) (validator,100) (notification,100) (repository,55) (total,54)};
+  \addplot[fill=cBlue, draw=cBlue] coordinates {(builder,100) (allocation,100) (cancellation,100) (validator,100) (notification,100) (repository,99) (total,99)};
+  \legend{Unit tests only, Full suite}
+  \draw[cRed, thick, dashed] (axis cs:builder,90) -- (axis cs:total,90) node[pos=0.02, above, font=\tiny, text=black] {CI gate 90\,\%};
+\end{axis}
+\end{tikzpicture}
+\caption{Coverage of the service modules from unit tests alone and from the full suite}\label{fig:coverage}
+\end{figure}
+The unit tests alone already cover the business logic almost completely; the repository and the routes are covered by
+the integration tests, which is intended (mocks in unit tests, real SQLite in integration tests). The two missed lines
+are a defensive redirect for an anonymous user in a role-protected page and one unused repository helper.
+
+\section{Debugging Log}
+\begin{table}[H]\centering\small
+\caption{Defects found by the tests and how they were fixed}\label{tab:bugs}
+\begin{tabularx}{\textwidth}{|L{3.6cm}|L{3.0cm}|Y|}\hline
+\hrow\hd{Symptom} & \hd{Found by} & \hd{Cause and fix}\\\hline
+\code{TypeError: unhashable type: 'Room'} on the queue page & Manual smoke test, then a route test & A dataclass was used as a dict key. Changed to a list of \code{(room, queue)} tuples.\\\hline
+Second makeup class allowed in the same period & Self-review of PR \#5 + new test P4 & Validator only checked the routine; added the booking check (path 4).\\\hline
+A CR whose own class was cancelled could not take that slot & Test \code{test\_section\_whose\_class\_was\_cancelled...} & Validator now ignores a routine class that is cancelled on that date (path 3).\\\hline
+Dashboard imported the conflict validator only for a weekday helper & Running the branch on its own & Removed the cross-module import; each module computes the weekday itself.\\\hline
+Selenium test passed locally but \code{is\_displayed()} failed with a missing JS atom & E2E test & Replaced by checking the CSS \code{display} property, which works in every driver set-up.\\\hline
+\end{tabularx}
+\end{table}
+
+%% =====================================================================
+\chapter{Project Demonstration}\label{ch:demo}
+%% =====================================================================
+\begin{table}[H]\centering\small
+\caption{Live demo script (about 5 minutes)}\label{tab:demo}
+\begin{tabularx}{\textwidth}{|C{0.6cm}|L{2.2cm}|Y|}\hline
+\hrow\hd{\#} & \hd{Login} & \hd{Action and what to show}\\\hline
+1 & -- & \code{python run.py}; open \code{http://127.0.0.1:5000}; show the login page and demo accounts\\\hline
+2 & \code{cr\_b} & Request \emph{any room} for CSE-22-B $\rightarrow$ ``queued'' (no free slot yet); show the Queues page\\\hline
+3 & \code{rahman} & Dashboard grid; \emph{Cancel Class} $\rightarrow$ free P1 Room 301 (CSE 3201, section A)\\\hline
+4 & \code{cr\_c} & Request \emph{any room} $\rightarrow$ allocated instantly to Room 301 P1 (CSE-22-B was skipped: clash with its own P1 class)\\\hline
+5 & \code{cr\_c} & Notifications inbox (unread badge); dashboard grid shows the makeup booking\\\hline
+6 & \code{hasan} & Request \emph{specific room} CSE Lab 2 $\rightarrow$ stays queued while other rooms are freed\\\hline
+7 & \code{admin} & Routine page: add an entry; try a duplicate $\rightarrow$ rejected\\\hline
+8 & -- & GitHub: Actions run (green), PR history, merge conflict PR, coverage summary\\\hline
+\end{tabularx}
+\end{table}
+
+\screenshotpair{demo_login.png}{Login page with demo accounts}{demo_dashboard.png}{Calendar-grid dashboard showing classes, a freed slot and a makeup booking}
+\screenshotpair{demo_routine.png}{Weekly routine page with the admin form}{demo_cancel.png}{Cancel Class page for a teacher with the success message}
+\screenshotpair{demo_request.png}{Request form with the General/Specific toggle and ``My requests'' list}{demo_queue.png}{FCFS queues page (any-room queue and per-room queues)}
+\screenshotpair{demo_notifications.png}{Notification inbox of a CR}{demo_selenium.png}{Selenium end-to-end test running in the terminal / CI}
+
+%% =====================================================================
+\chapter{Learning Log and Reflection Essay}\label{ch:log}
+%% =====================================================================
+\begin{longtable}{|L{1.3cm}|L{6cm}|L{3.5cm}|L{4cm}|}
+\caption{Learning log of the self-directed learning (GitHub Actions) and related skills}\label{tab:log}\\
+\hline\hrow\hd{Date} & \hd{Activity / what I learned} & \hd{Resource} & \hd{Problem $\rightarrow$ outcome}\\\hline
+\endfirsthead
+\hline\hrow\hd{Date} & \hd{Activity / what I learned} & \hd{Resource} & \hd{Problem $\rightarrow$ outcome}\\\hline
+\endhead
+20 Oct & Chose GitHub Actions; compared with Jenkins and GitLab CI & GitHub Docs ``Understanding GitHub Actions'' & Jenkins needs a server $\rightarrow$ Actions chosen\\\hline
+21 Oct & First ``hello world'' workflow in a test repository; events, jobs, steps, runners & GitHub Docs quick-start, YouTube tutorial & Workflow did not start (wrong folder) $\rightarrow$ \code{.github/workflows/}\\\hline
+22 Oct & pytest fixtures and \code{tmp\_path}; in-memory SQLite for tests & pytest docs & Shared DB between tests $\rightarrow$ one fixture per test\\\hline
+23 Oct & \code{actions/setup-python}, pip caching, running pytest on the runner & Marketplace page of setup-python & Wrong cache key $\rightarrow$ \code{cache: pip} with requirements file\\\hline
+25 Oct & \code{unittest.mock}: \code{Mock}, \code{spec}, \code{side\_effect}, \code{MagicMock} call order & Python docs, Claude explanations & Mock accepted misspelt methods $\rightarrow$ always use \code{spec=}\\\hline
+30 Oct & Increment 1 review & -- & PRs too large $\rightarrow$ smaller PRs in the next increment\\\hline
+11 Nov & Polling versus events (PR \#6 rejected) & Self-review, GoF Observer & Dropped polling; Observer used\\\hline
+12 Nov & Resolving merge conflicts; merging \code{develop} early & Pro Git book ch.\ 3 & Conflict resolved in 10 min\\\hline
+13 Nov & Build matrix (3.11, 3.12) and \code{fail-fast: false} & GitHub Docs ``Using a matrix'' & Learned why one failing version must not cancel the other\\\hline
+13 Nov & Coverage with pytest-cov; \code{--cov-fail-under} & pytest-cov docs & Coverage gate chosen at 90\,\%\\\hline
+14 Nov & Job summary (\code{\$GITHUB\_STEP\_SUMMARY}), artifacts & GitHub Docs & Coverage table visible on every run\\\hline
+14 Nov & Branch protection with required status checks & GitHub Docs ``About protected branches'' & Check names must match job names\\\hline
+15 Nov & Selenium in CI: headless Chrome, \code{needs:} job dependency & Selenium docs, GitHub community forum & Driver/Chrome mismatch locally $\rightarrow$ Selenium Manager in CI\\\hline
+19 Nov & Release v1.0.0, final review, report & -- & Plan for next skill (Chapter~\ref{ch:future})\\\hline
+\end{longtable}
+
+\section{Challenge Analysis}
+\begin{table}[H]\centering\small
+\caption{Main challenges: cause, solution and lesson}\label{tab:challenges}
+\begin{tabularx}{\textwidth}{|L{3cm}|Y|Y|Y|}\hline
+\hrow\hd{Challenge} & \hd{Root cause} & \hd{Solution} & \hd{Lesson}\\\hline
+Workflow never started & File was outside \code{.github/workflows/} & Moved it; grew the YAML one step at a time & Check the run after every change\\\hline
+Code failed the coverage gate & Dependencies were hard to replace in tests & Injected database, gateway and clock & Design for testability\\\hline
+Selenium unstable & Browser and driver versions differ; no display in CI & Headless Chrome, Selenium Manager & Control the test environment\\\hline
+Merge conflict & Two branches edited the same registration lists & Kept both sides, re-ran tests & Merge \code{develop} early\\\hline
+Reviewing my own code & An author easily misses own mistakes & Checklist on the PR diff, CI as a neutral check & Review rules, not memory\\\hline
+\end{tabularx}
+\end{table}
+
+\section{Evaluation of Learning Resources}
+\begin{table}[H]\centering\small
+\caption{Honest evaluation of the resources I used}\label{tab:resources}
+\begin{tabularx}{\textwidth}{|L{3.3cm}|C{1.4cm}|Y|Y|}\hline
+\hrow\hd{Resource} & \hd{Rating} & \hd{Strengths} & \hd{Weaknesses}\\\hline
+GitHub Docs (Actions) & 5/5 & Accurate, current, copy-ready YAML examples & Very large; hard to know where to start\\\hline
+Marketplace pages of actions & 4/5 & Exact input names (\code{python-version}, \code{cache}) & Little explanation of \emph{why}\\\hline
+YouTube tutorials & 3/5 & Fast overview of the whole flow & Often outdated (\code{@v2} actions, \code{set-output})\\\hline
+pytest / pytest-cov docs & 4/5 & Clear fixtures and options & Examples assume prior knowledge\\\hline
+Claude (AI assistant) & 4/5 & Explains errors in context; good for edge cases & Sometimes suggests old action versions; must be verified\\\hline
+Stack Overflow / forum & 3/5 & Solutions for specific errors (headless Chrome) & Answers of mixed age and quality\\\hline
+\end{tabularx}
+\end{table}
+
+\clearpage
+\section{Reflection Essay}\label{ch:essay}
+\noindent\textit{(Word count: about 660 words.)}
+
+\textbf{My technical decision.} At the start of the project I had to choose one tool that I had not practised in the
+sessional. I chose GitHub Actions because my biggest risk was not a single difficult algorithm but working alone on a
+growing code base with a fixed deadline. In earlier lab work, ``it works on my machine'' was an easy excuse, and tests
+were run only when I remembered. A continuous integration pipeline turns testing from a habit into a rule: every push and
+every pull request is tested on a clean machine, and a red check blocks the merge. I compared it with Jenkins, which is
+more flexible but needs its own server and plugin maintenance. Since my code was already on GitHub and the checks appear
+directly inside the pull request, Actions gave the most value for the least effort.
+
+\textbf{Challenges.} The first challenge was that YAML and workflow rules are unforgiving. My first workflow never
+started, and I saw no useful error, because the file was in the wrong folder; later a wrong indentation broke a step. I
+learned to begin with a minimal workflow, add one step at a time and check the run after each change. The second
+challenge was the coverage gate. After setting \code{--cov-fail-under=90}, I could no longer postpone tests, because the
+pipeline would fail. This matched TDD well, but it also forced me to design for testability. Injecting the database, the
+e-mail gateway and even the clock into my services felt like extra work at first, but it made the unit tests fast and
+independent of the day of the week. The third challenge was running Selenium in CI. A browser test needs a browser and a
+matching driver, and local versions did not always match. On the GitHub runner, Selenium Manager and headless Chrome
+solved this, and I made the slow browser job depend on the fast test job with \code{needs:}. The last challenge was
+having no teammate to review my work. I wrote a short checklist, read each diff as if someone else had written it, and
+treated the pipeline as a second opinion. This is how I found the double-booking gap in my validator. A merge conflict
+between my notification and request branches also taught me that shared files, such as the blueprint list, should stay
+simple and that long-running branches must merge \code{develop} early.
+
+\textbf{Evaluation of learning resources.} The official GitHub documentation was the most reliable source; it is current
+and its examples can be copied. However, it is very large, and as a beginner I did not always know what to search for.
+Short video tutorials gave me the big picture quickly, but several used outdated action versions and deprecated commands,
+which cost me time. The marketplace pages of individual actions were the best place for exact input names. The AI
+assistant helped me understand error messages and suggested edge cases, but it sometimes proposed old versions, so I
+treated its answers as hints to be checked against the documentation and proven by a passing run.
+
+\textbf{What I would do differently.} I would set up the pipeline on the first day instead of in the third increment, open
+smaller pull requests from the beginning, and ask a classmate to try the application earlier.
+
+\textbf{Plan for the next skill.} The natural next step is the ``CD'' half of CI/CD: packaging the application with
+\textbf{Docker} and deploying it automatically. Today my pipeline checks that the code works, but a teacher still cannot
+use it without installing Python. I plan to write a Dockerfile, run the tests inside the container in GitHub Actions,
+publish the image to the GitHub Container Registry, and deploy it to a free cloud service on every release. I will use
+the official Docker and GitHub deployment guides, and I will measure success by a working public URL after each tagged
+release. This plan builds directly on what I learned here, so it is realistic within one month.
+
+%% =====================================================================
+\chapter{Future Plan and Conclusion}\label{ch:future}
+%% =====================================================================
+\section{Next Skill: Docker and Continuous Deployment}
+\begin{table}[H]\centering\small
+\caption{Four-week learning plan for the next skill}\label{tab:nextplan}
+\begin{tabularx}{\textwidth}{|L{1.6cm}|Y|L{4cm}|L{3.2cm}|}\hline
+\hrow\hd{Week} & \hd{Goal} & \hd{Resource} & \hd{Evidence of success}\\\hline
+1 & Docker basics: images, containers, Dockerfile, \code{.dockerignore} & Docker ``Get started'' guide & SyncSlot runs with \code{docker run}\\\hline
+2 & Run the test suite inside the container in GitHub Actions & GitHub Docs, Docker build-push action & CI job ``docker-test'' green\\\hline
+3 & Publish image to GitHub Container Registry on each tag & GHCR documentation & Image \code{v1.1.0} in registry\\\hline
+4 & Deploy automatically to a free cloud host; health check & Host's docs, GitHub environments & Public URL updates on release\\\hline
+\end{tabularx}
+\end{table}
+
+\section{Product Roadmap}
+\begin{itemize}
+  \item Login with the RUET portal (single sign-on) instead of local passwords; CSRF protection on forms.
+  \item Real e-mail/SMS gateway behind the existing \code{EmailGateway} interface.
+  \item Request time windows (``any room on Monday afternoon'') as a new \code{AllocationProcess} subclass.
+  \item Request expiry and cancellation by the requester; priority for class tests over makeup classes.
+  \item Department-wide rollout with PostgreSQL instead of SQLite.
+\end{itemize}
+
+\section{Conclusion}
+RUET SyncSlot solves a real and frequent problem of our department with a small, understandable code base of about
+1.25~KLOC. I took the project through the whole SDLC using the Incremental Model: requirements with user stories and a
+mock-up; Function Point, COCOMO and PERT estimation; a layered design with the Builder, Template Method and Observer
+patterns; test-driven development with mocks, basis-path and black-box test design and a Selenium system test (60 tests,
+99\,\% statement coverage); and a disciplined Git workflow with self-reviewed pull requests, a revised and a rejected PR and a
+resolved merge conflict. Learning GitHub Actions on my own changed how I work: an automatic check, not my memory,
+now decides whether code is ready to merge. The application is easy to extend, and my next step is to deploy it
+continuously with Docker so that the department can actually use it.
+
+%% =====================================================================
+\begin{thebibliography}{9}
+  \bibitem{pressman} R. S. Pressman, B. R. Maxim, \emph{Software Engineering: A Practitioner's Approach}, 9th ed., McGraw-Hill.
+  \bibitem{sommerville} I. Sommerville, \emph{Software Engineering}, 10th ed., Pearson.
+  \bibitem{gof} E. Gamma, R. Helm, R. Johnson, J. Vlissides, \emph{Design Patterns: Elements of Reusable Object-Oriented Software}, Addison-Wesley, 1994.
+  \bibitem{boehm} B. W. Boehm, \emph{Software Engineering Economics}, Prentice Hall, 1981 (COCOMO).
+  \bibitem{gha} GitHub Docs, ``GitHub Actions documentation''. \url{https://docs.github.com/actions}
+  \bibitem{flask} Flask documentation. \url{https://flask.palletsprojects.com}
+  \bibitem{pytest} pytest and pytest-cov documentation. \url{https://docs.pytest.org}
+  \bibitem{selenium} Selenium WebDriver documentation. \url{https://www.selenium.dev/documentation/}
+  \bibitem{progit} S. Chacon, B. Straub, \emph{Pro Git}, 2nd ed., Apress. \url{https://git-scm.com/book}
+\end{thebibliography}
+
+\end{document}
