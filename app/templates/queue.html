@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>FCFS queues</h1>
+<p class="muted">When a slot is freed, the oldest request among the "Any room" queue and that room's
+specific queue gets it, provided the section has no clash at that time.</p>
+<div class="days">
+  <div class="card">
+    <h3>Any-room queue</h3>
+    <ol id="any-queue">
+      {% for r in any_queue %}<li>#{{ r.id }} {{ r.section }} &middot; {{ r.course }} <small class="muted">by {{ user_name(r.requester_id) }}, {{ r.created_at[:16]|replace('T', ' ') }}</small></li>
+      {% else %}<li class="muted">empty</li>{% endfor %}
+    </ol>
+  </div>
+  {% for room, items in specific %}
+  <div class="card">
+    <h3>{{ room.name }} queue</h3>
+    <ol>
+      {% for r in items %}<li>#{{ r.id }} {{ r.section }} &middot; {{ r.course }} <small class="muted">by {{ user_name(r.requester_id) }}</small></li>
+      {% else %}<li class="muted">empty</li>{% endfor %}
+    </ol>
+  </div>
+  {% endfor %}
+</div>
+{% endblock %}

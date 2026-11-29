@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Request a room</h1>
+<div class="card">
+  <form method="post" id="request-form">
+    <div class="toggle">
+      <label><input type="radio" name="kind" value="any" id="kind-any" checked> General (any room)</label>
+      <label><input type="radio" name="kind" value="specific" id="kind-specific"> Specific room</label>
+    </div>
+    <label id="room-field" class="hidden">Room
+      <select name="room_id" id="room">
+        {% for r in rooms %}<option value="{{ r.id }}">{{ r.name }}</option>{% endfor %}
+      </select>
+    </label>
+    {% if current_user.role == 'cr' %}
+      <label>Section <input value="{{ current_user.section }}" disabled></label>
+    {% else %}
+      <label>Section
+        <select name="section" id="section">{% for s in sections %}<option>{{ s }}</option>{% endfor %}</select>
+      </label>
+    {% endif %}
+    <label>Course <input name="course" id="course" placeholder="e.g. CSE 3201 makeup"></label>
+    <button type="submit" id="submit-request">Submit request</button>
+  </form>
+</div>
+
+<h2>My requests</h2>
+<table class="list" id="my-requests">
+  <tr><th>#</th><th>Type</th><th>Section</th><th>Course</th><th>Status</th><th>Allocated slot</th></tr>
+  {% for r, slot in mine %}
+  <tr>
+    <td>{{ r.id }}</td>
+    <td>{{ 'Any room' if r.kind == 'any' else room_name(r.room_id) }}</td>
+    <td>{{ r.section }}</td><td>{{ r.course }}</td>
+    <td><span class="tag {{ r.status }}">{{ r.status|capitalize }}</span></td>
+    <td>{% if slot %}{{ room_name(slot.room_id) }}, {{ slot.date }}, P{{ slot.period }} ({{ periods[slot.period] }}){% else %}&ndash;{% endif %}</td>
+  </tr>
+  {% else %}<tr><td colspan="6" class="muted">No requests yet.</td></tr>{% endfor %}
+</table>
+
+<script>
+  // toggle the room selector for "Specific room" requests
+  const field = document.getElementById('room-field');
+  document.querySelectorAll('input[name=kind]').forEach(radio =>
+    radio.addEventListener('change', e => field.classList.toggle('hidden', e.target.value !== 'specific')));
+</script>
+{% endblock %}

@@ -16,6 +16,10 @@
     {% if current_user.role in ('teacher', 'admin') %}
     <a id="nav-cancel" href="{{ url_for('cancel.index') }}">Cancel Class</a>
     {% endif %}
+    {% if current_user.role in ('teacher', 'cr') %}
+    <a id="nav-request" href="{{ url_for('requests.index') }}">Request Room</a>
+    {% endif %}
+    <a id="nav-queue" href="{{ url_for('requests.queue') }}">Queues</a>
     <a id="nav-notifications" href="{{ url_for('notifications.index') }}">Notifications
       {% if unread %}<span class="badge" id="unread">{{ unread }}</span>{% endif %}</a>
   </nav>
